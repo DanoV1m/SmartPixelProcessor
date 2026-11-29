@@ -173,9 +173,9 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             uilabel(app.UIFigure, 'Position', [25, 120, 120, 22], 'Text', 'Edge Method');
 
             app.FilterDropDown = uidropdown(app.UIFigure, ...
-                'Position', [450, 120, 150, 22], 'Items', {'None','Gaussian','Median','Sharpen'}, ...
+                'Position', [450, 120, 150, 22], 'Items', {'None','Gaussian','Median','Sharpen','FFT low-pass'}, ...
                 'Value','None','ValueChangedFcn', @(src,event) app.onParameterChanged());
-            uilabel(app.UIFigure,'Position',[345,120,100,22],'Text','Spatial filter');
+            uilabel(app.UIFigure,'Position',[345,120,100,22],'Text','Filter');
 
             app.AnalysisDropDown = uidropdown(app.UIFigure, ...
                 'Position',[780,120,150,22],'Items',{'Histogram','FFT'}, ...
@@ -262,12 +262,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         end
 
         function loadImageFile(app, filename)
-            [img,map] = imread(filename);
-            if ~isempty(map), img = ind2rgb(img,map); end
-            if ~(ismatrix(img) || (ndims(img)==3 && size(img,3)==3))
-                error('SmartPixel:InvalidImage','Expected grayscale or RGB image.');
-            end
-            app.OriginalImage = im2uint8(img);
+            app.OriginalImage = pixelLoadValidated(filename);
             app.updateImageAndDisplay();
         end
 
@@ -291,17 +286,15 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
                 outputImage = uint8([]);
                 return;
             end
-            image = inputImage;
-            if strcmp(app.GrayscaleSwitch.Value, 'On')
-                image = app.convertToGrayscale(image);
+            edgeMode = "None";
+            if strcmp(app.EdgeDetectionSwitch.Value,'On')
+                edgeMode = string(app.EdgeMethodDropDown.Value);
             end
-            image = app.applyLinearTransform(image);
-            image = app.clipImage(image);
-            image = pixelFilter(image, app.FilterDropDown.Value);
-            if strcmp(app.EdgeDetectionSwitch.Value, 'On')
-                image = app.detectEdges(image);
-            end
-            outputImage = image;
+            outputImage = pixelProcess(inputImage, ...
+                Brightness=app.BrightnessSlider.Value, ...
+                Contrast=app.ContrastSlider.Value, ...
+                Grayscale=strcmp(app.GrayscaleSwitch.Value,'On'), ...
+                Filter=string(app.FilterDropDown.Value), Edge=edgeMode);
         end
     end
 end
