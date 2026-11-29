@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "heading": "## Image-processing guidance",
+  "required_paths": [
+    "src/SmartPixelProcessorApp.m",
+    "tests/test_SmartPixelProcessor.m",
+    "tests/test_pixelFilter.m",
+    ".github/workflows/matlab.yml"
+  ]
+}
