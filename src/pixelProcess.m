@@ -5,7 +5,7 @@ arguments
     opts.Brightness (1,1) double {mustBeReal,mustBeFinite,mustBeGreaterThanOrEqual(opts.Brightness,-100),mustBeLessThanOrEqual(opts.Brightness,100)} = 0
     opts.Contrast (1,1) double {mustBeReal,mustBeFinite,mustBeGreaterThanOrEqual(opts.Contrast,-50),mustBeLessThanOrEqual(opts.Contrast,50)} = 0
     opts.Grayscale (1,1) logical = false
-    opts.Filter (1,1) string {mustBeMember(opts.Filter,["None","Gaussian","Median","Sharpen","FFT low-pass"])} = "None"
+    opts.Filter (1,1) string {mustBeMember(opts.Filter,["None","Gaussian","Median","Sharpen","FFT low-pass","FFT high-pass (offset)","Opening","Closing","Equalize (gray)","CLAHE (gray)"])} = "None"
     opts.Edge (1,1) string {mustBeMember(opts.Edge,["None","Canny","Sobel"])} = "None"
     opts.Cutoff (1,1) double {mustBeReal,mustBeFinite,mustBePositive,mustBeLessThanOrEqual(opts.Cutoff,0.5)} = 0.08
 end
@@ -18,6 +18,11 @@ output=uint8(round(min(max((1+opts.Contrast/50).*double(image)+opts.Brightness,0
 if opts.Filter=="FFT low-pass"
     result=pixelFrequencyFilter(output,opts.Cutoff);
     output=uint8(round(min(max(result,0),255)));
+elseif opts.Filter=="FFT high-pass (offset)"
+    detail=pixelFrequencyFilter(output,opts.Cutoff,'high');
+    output=uint8(round(min(max(detail+128,0),255)));
+elseif any(opts.Filter==["Opening","Closing","Equalize (gray)","CLAHE (gray)"])
+    output=pixelEnhance(output,char(opts.Filter));
 else
     output=pixelFilter(output,char(opts.Filter));
 end

@@ -1,4 +1,4 @@
-function [p,s] = pixelQuality(reference, processed)
+function [p,s,metrics] = pixelQuality(reference, processed)
 % Full-reference similarity metrics for same-size uint8 grayscale or RGB.
 % SSIM is the mean of per-channel SSIM, not a perceptual color metric.
 validateattributes(reference,{'uint8'},{'nonempty'});
@@ -8,6 +8,7 @@ if ~(ismatrix(reference) || (ndims(reference)==3 && size(reference,3)==3))
 end
 difference = double(reference)-double(processed);
 mse = mean(difference(:).^2);
+metrics=struct('MSE',mse,'RMSE',sqrt(mse),'MAE',mean(abs(difference(:))));
 if mse==0, p=Inf; else, p=10*log10(255^2/mse); end
 scores=zeros(1,size(reference,3));
 for c=1:size(reference,3)

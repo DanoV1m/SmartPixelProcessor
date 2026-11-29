@@ -15,6 +15,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         EdgeDetectionSwitch matlab.ui.control.ToggleSwitch
         EdgeMethodDropDown matlab.ui.control.DropDown
         FilterDropDown matlab.ui.control.DropDown
+        CutoffField matlab.ui.control.NumericEditField
         AnalysisDropDown matlab.ui.control.DropDown
         QualityLabel matlab.ui.control.Label
         LoadButton matlab.ui.control.Button
@@ -65,8 +66,8 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
                 app.updateHistogram(app.ProcessedImage);
             end
             if isequal(size(app.OriginalImage),size(app.ProcessedImage))
-                [p,s] = pixelQuality(app.OriginalImage,app.ProcessedImage);
-                app.QualityLabel.Text = sprintf('PSNR: %.2f dB | SSIM: %.4f',p,s);
+                [p,s,m] = pixelQuality(app.OriginalImage,app.ProcessedImage);
+                app.QualityLabel.Text = sprintf('PSNR: %.2f dB | SSIM: %.4f | RMSE: %.2f | MAE: %.2f',p,s,m.RMSE,m.MAE);
             else
                 app.QualityLabel.Text = 'PSNR / SSIM: not comparable (different dimensions)';
             end
@@ -173,9 +174,12 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             uilabel(app.UIFigure, 'Position', [25, 120, 120, 22], 'Text', 'Edge Method');
 
             app.FilterDropDown = uidropdown(app.UIFigure, ...
-                'Position', [450, 120, 150, 22], 'Items', {'None','Gaussian','Median','Sharpen','FFT low-pass'}, ...
+                'Position', [450, 120, 150, 22], 'Items', {'None','Gaussian','Median','Sharpen','FFT low-pass','FFT high-pass (offset)','Opening','Closing','Equalize (gray)','CLAHE (gray)'}, ...
                 'Value','None','ValueChangedFcn', @(src,event) app.onParameterChanged());
             uilabel(app.UIFigure,'Position',[345,120,100,22],'Text','Filter');
+            uilabel(app.UIFigure,'Position',[345,88,100,22],'Text','FFT fc (cyc/px)');
+            app.CutoffField=uieditfield(app.UIFigure,'numeric','Position',[450,88,100,22], ...
+                'Limits',[0.005 0.5],'Value',0.08,'ValueChangedFcn',@(src,event)app.onParameterChanged());
 
             app.AnalysisDropDown = uidropdown(app.UIFigure, ...
                 'Position',[780,120,150,22],'Items',{'Histogram','FFT'}, ...
@@ -241,6 +245,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             app.EdgeDetectionSwitch.Value = 'Off';
             app.EdgeMethodDropDown.Value = 'Canny';
             app.FilterDropDown.Value = 'None';
+            app.CutoffField.Value = 0.08;
             app.AnalysisDropDown.Value = 'Histogram';
             app.setFormula();
             app.updateImageAndDisplay();
@@ -294,7 +299,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
                 Brightness=app.BrightnessSlider.Value, ...
                 Contrast=app.ContrastSlider.Value, ...
                 Grayscale=strcmp(app.GrayscaleSwitch.Value,'On'), ...
-                Filter=string(app.FilterDropDown.Value), Edge=edgeMode);
+                Filter=string(app.FilterDropDown.Value), Edge=edgeMode, Cutoff=app.CutoffField.Value);
         end
     end
 end
