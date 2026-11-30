@@ -45,6 +45,7 @@ jobs:
                   covered+=hits
                   total+=len(lines)
           assert total>0
-          print('V7 MAINTAINED COVERAGE',covered,total,100*covered/total)
+          assert covered / total >= 0.80, (covered, total)
+          print('V9 MAINTAINED COVERAGE',covered,total,100*covered/total)
           print('V7 LEGACY EXCLUSIONS',sorted(legacy))
           PY
