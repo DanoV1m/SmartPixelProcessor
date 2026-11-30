@@ -33,7 +33,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
     methods (Access = private)
         function startupFcn(app)
             app.StatusLabel.Text = 'Ready. Load an image to begin.';
-            app.FormulaLabel.Text = sprintf('I_{out} = c \cdot I_{in} + b    |    c = 1 + contrast/50');
+            app.FormulaLabel.Text = 'I_{out} = c · I_{in} + b    |    c = 1 + contrast/50';
             app.updateImageAndDisplay();
         end
 
@@ -130,7 +130,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         function setFormula(app)
             c = 1 + app.ContrastSlider.Value / 50;
             b = app.BrightnessSlider.Value;
-            app.FormulaLabel.Text = sprintf('I_{out} = %.3f \cdot I_{in} %+d', c, b);
+            app.FormulaLabel.Text = sprintf('I_{out} = %.3f · I_{in} %+d', c, b);
         end
 
         function setStatus(app, message)

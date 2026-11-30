@@ -12,6 +12,16 @@ classdef test_SmartPixelProcessor < matlab.unittest.TestCase
     end
 
     methods (Test)
+        function testFormulaText(testCase)
+            app = SmartPixelProcessorApp;
+            testCase.addTeardown(@() delete(app));
+            testCase.verifyEqual(string(app.FormulaLabel.Text), ...
+                "I_{out} = c · I_{in} + b    |    c = 1 + contrast/50");
+            app.resetControls();
+            testCase.verifyEqual(string(app.FormulaLabel.Text), ...
+                "I_{out} = 1.000 · I_{in} +0");
+        end
+
         function testFileRoundTripAndAnalysis(testCase)
             app=SmartPixelProcessorApp;
             testCase.addTeardown(@() delete(app));
