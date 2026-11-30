@@ -64,7 +64,7 @@ classdef test_algorithm_comparison < matlab.unittest.TestCase
    button=findobj(fig,'Tag','CompareRun');cb=button.ButtonPushedFcn;cb(button,[]);
    report=findobj(fig,'Tag','CompareReport');note=findobj(fig,'Tag','CompareStatus');
    t.verifySize(report.Data,[8 8]);t.verifyEqual(unique(report.Data.Strength),[8;24]);
-   t.verifyTrue(contains(note.Text,'Texture'));t.verifyEqual(button.Enable,'on');
+   t.verifyTrue(contains(note.Text,'Texture'));t.verifyEqual(string(button.Enable),"on");
    t.verifyNotEmpty(findobj(fig,'Type','bar'));
   end
  end
