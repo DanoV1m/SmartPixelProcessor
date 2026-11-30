@@ -14,7 +14,11 @@ if opts.Grayscale && size(image,3)==3
     rgb=double(image);
     image=uint8(round(0.299*rgb(:,:,1)+0.587*rgb(:,:,2)+0.114*rgb(:,:,3)));
 end
-output=uint8(round(min(max((1+opts.Contrast/50).*double(image)+opts.Brightness,0),255)));
+if opts.Contrast==0 && opts.Brightness==0
+    output=image; % Validated uint8: affine identity is exact.
+else
+    output=uint8(round(min(max((1+opts.Contrast/50).*double(image)+opts.Brightness,0),255)));
+end
 if opts.Filter=="FFT low-pass"
     result=pixelFrequencyFilter(output,opts.Cutoff);
     output=uint8(round(min(max(result,0),255)));
