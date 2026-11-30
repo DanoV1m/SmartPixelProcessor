@@ -1,0 +1,3 @@
+# V8 advanced image research candidate
+
+Headless APIs pixelAdvanced and pixelCompareAdvanced. Adaptive local Wiener filter uses specified noise variance in squared uint8 intensity units; Otsu produces a binary uint8 mask and defines constant images as empty foreground. Regularized circular deconvolution uses a known normalized nonnegative PSF, with Fourier-domain estimator conj(H)/(abs(H)^2+lambda); no blind restoration or guarantee of improvement. Comparison uses identical degraded inputs, MSE/PSNR/SSIM and warmed three-repeat median timing. Limits: 3 million channel samples, bounded windows and PSF sizes. Existing GUI and default processing unchanged; integration and final CI verification remain. No production changes.
