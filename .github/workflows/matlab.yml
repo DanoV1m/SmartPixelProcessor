@@ -33,6 +33,18 @@ jobs:
           import xml.etree.ElementTree as ET
           root=ET.parse('coverage.xml').getroot()
           print('V7 MATLAB COVERAGE', {k:root.attrib.get(k) for k in ('line-rate','lines-covered','lines-valid')})
+          from pathlib import PurePosixPath
+          legacy={'SmartPixelProcessor.m','SmartPixelProcessor.mlapp'}
+          covered=total=0
           for c in root.findall('.//class'):
-              print('V7 FILE COVERAGE',c.get('filename'),c.get('line-rate'))
+              name=c.get('filename')
+              lines=c.findall('./lines/line')
+              hits=sum(int(l.get('hits','0'))>0 for l in lines)
+              print('V7 FILE COVERAGE',name,c.get('line-rate'),hits,len(lines))
+              if PurePosixPath(name.replace(chr(92),'/')).name not in legacy:
+                  covered+=hits
+                  total+=len(lines)
+          assert total>0
+          print('V7 MAINTAINED COVERAGE',covered,total,100*covered/total)
+          print('V7 LEGACY EXCLUSIONS',sorted(legacy))
           PY
