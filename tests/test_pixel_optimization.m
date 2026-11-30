@@ -47,11 +47,67 @@ classdef test_pixel_optimization < matlab.unittest.TestCase
             t.verifyError(@()pixelOptimize(ramp,Reference=false(9)),'SmartPixel:OptimizationReference');
         end
 
+        function uploadedReferenceOptimization(t)
+            folder=t.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
+            [x,y]=meshgrid(1:96);
+            truth=false(96);
+            truth(20:23,26:29)=true;
+            truth(62:65,70:73)=true;
+            image=uint8(25+x+90*truth+12*sin(x*2).*cos(y));
+            imwrite(image,fullfile(folder,'scene.png'));
+            imwrite(truth,fullfile(folder,'mask.png'));
+            imwrite(uint8(truth*17),fullfile(folder,'invalid.png'));
+            imwrite(false(24),fullfile(folder,'size.png'));
+
+            selections={'scene.png','mask.png',0,'invalid.png','size.png',0,'scene.png'};
+            fig=pixelOptimizationDemo(@pick);
+            t.addTeardown(@()delete(fig));
+            report=findobj(fig,'Tag','OptimizationReport');
+            status=findobj(fig,'Tag','OptimizationStatus');
+            clearButton=findobj(fig,'Tag','OptimizationClear');
+            click(fig,'OptimizationLoad');
+            click(fig,'OptimizationRun');
+            t.verifyTrue(all(isnan(report.Data.IoU)));
+            click(fig,'OptimizationReference');
+            t.verifyEmpty(report.Data);
+            click(fig,'OptimizationRun');
+            result=report.Data;
+            t.verifyEqual(result.Sensitivity(result.Selected),.35);
+            t.verifyEqual(result.IoU(result.Selected),1);
+            t.verifyLessThan(result.IoU(result.Method=="Global Otsu"),.05);
+            t.verifyEqual(result.Count(result.Selected),2);
+            output=findobj(findobj(fig,'Tag','OptimizationMask'),'Type','image');
+            t.verifyEqual(logical(output.CData),truth);
+            click(fig,'OptimizationReference'); % cancel
+            t.verifyEqual(report.Data,result);
+            click(fig,'OptimizationReference'); % invalid labels
+            t.verifyTrue(contains(status.Text,'foreground'));
+            click(fig,'OptimizationReference'); % wrong dimensions
+            t.verifyTrue(contains(status.Text,'dimensions'));
+            click(fig,'OptimizationLoad'); % cancel
+            t.verifyEqual(report.Data,result);
+            click(fig,'OptimizationRun');
+            t.verifyEqual(report.Data.IoU,result.IoU);
+            click(fig,'OptimizationClear');
+            t.verifyEmpty(report.Data);
+            t.verifyEqual(string(clearButton.Enable),"off");
+            click(fig,'OptimizationRun');
+            t.verifyTrue(all(isnan(report.Data.IoU)));
+            click(fig,'OptimizationLoad');
+            t.verifyEmpty(report.Data);
+
+            function [file,path]=pick(~)
+                file=selections{1};
+                selections(1)=[];
+                path=folder;
+            end
+        end
         function optInWindow(t)
             app=SmartPixelProcessorApp;
             t.addTeardown(@()delete(app));
-            t.verifyNotEmpty(findobj(app.UIFigure,'Tag','OptimizationButton'));
-            fig=pixelOptimizationDemo();
+            click(app.UIFigure,'OptimizationButton');
+            fig=findall(groot,'Tag','OptimizationFigure');
+            t.assertNumElements(fig,1);
             t.addTeardown(@()delete(fig));
             button=findobj(fig,'Tag','OptimizationRun');
             callback=button.ButtonPushedFcn;
@@ -61,4 +117,10 @@ classdef test_pixel_optimization < matlab.unittest.TestCase
             t.verifyNotEmpty(findobj(findobj(fig,'Tag','OptimizationMask'),'Type','image'));
         end
     end
+end
+
+function click(fig,tag)
+    button=findobj(fig,'Tag',tag);
+    callback=button.ButtonPushedFcn;
+    callback(button,[]);
 end
