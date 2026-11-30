@@ -1,7 +1,9 @@
-function [report,images]=pixelNoiseLab(reference,kind,strength,seed)
+function [report,images]=pixelNoiseLab(reference,kind,strength,seed,cutoff)
 % Reproducible full-reference noise experiment, no global RNG mutation.
 % Gaussian strength = standard deviation in uint8 intensity units before
 % clipping. Impulse strength = corruption probability per channel sample.
+if nargin<5,cutoff=0.08;end
+validateattributes(cutoff,{'numeric'},{'scalar','real','finite','>=',0.005,'<=',0.5});
 pixelValidate(reference);
 if numel(reference)>1000000 || min(size(reference,1),size(reference,2))<16
     error('SmartPixel:NoiseLabSize','Noise lab requires >=16x16 and <=1 million channel samples.');
@@ -21,8 +23,8 @@ else
     noisy(u<strength/2)=0;
     noisy(u>=strength/2 & u<strength)=255;
 end
-images={noisy,pixelFilter(noisy,'Gaussian'),pixelFilter(noisy,'Median'),pixelProcess(noisy,Filter="FFT low-pass",Cutoff=0.08)};
-method=["Noisy";"Gaussian sigma 1";"Median 3x3";"FFT low-pass fc 0.08"];
+images={noisy,pixelFilter(noisy,'Gaussian'),pixelFilter(noisy,'Median'),pixelProcess(noisy,Filter="FFT low-pass",Cutoff=cutoff)};
+method=["Noisy";"Gaussian sigma 1";"Median 3x3";string(sprintf("FFT low-pass fc %.3f",cutoff))];
 mse=zeros(4,1);rmse=mse;mae=mse;psnrDb=mse;ssimScore=mse;
 for k=1:4
     [psnrDb(k),ssimScore(k),m]=pixelQuality(reference,images{k});
