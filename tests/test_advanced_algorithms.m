@@ -43,6 +43,32 @@ classdef test_advanced_algorithms < matlab.unittest.TestCase
    t.verifyEqual(height(b),2);
    t.verifyTrue(isinf(b.PSNR_dB(1)));
   end
+  function experimentWindow(t)
+   app=SmartPixelProcessorApp;
+   t.addTeardown(@()delete(app));
+   t.verifyNotEmpty(findobj(app.UIFigure,'Tag','AdvancedResearchButton'));
+   fig=pixelAdvancedDemo();
+   t.addTeardown(@()delete(fig));
+   mode=findobj(fig,'Tag','AdvancedMode');
+   run=findobj(fig,'Tag','AdvancedRun');
+   report=findobj(fig,'Tag','AdvancedReport');
+   status=findobj(fig,'Tag','AdvancedStatus');
+   cb=run.ButtonPushedFcn;
+   for item={'Adaptive denoising','Otsu segmentation','Known-PSF restoration'}
+    mode.Value=item{1};cb(run,[]);
+    t.verifyFalse(contains(status.Text,'Experiment failed'));
+    t.verifyNotEmpty(report.Data);
+    t.verifyEqual(string(run.Enable),"on");
+    t.verifyNotEmpty(findobj(findobj(fig,'Tag','AdvancedOutput'),'Type','image'));
+    if strcmp(item{1},'Otsu segmentation')
+     t.verifyGreaterThan(report.Data.ForegroundFraction,0);
+     t.verifyLessThan(report.Data.ForegroundFraction,1);
+    else
+     t.verifyTrue(all(isfinite(report.Data.Median_ms)));
+     fprintf('V8 %s timing ms: %s\n',item{1},mat2str(report.Data.Median_ms',5));
+    end
+   end
+  end
   function validation(t)
    x=zeros(16,'uint8');
    t.verifyError(@()pixelAdvanced(x,"Regularized restoration",PSF=zeros(3)),'SmartPixel:AdvancedPSF');
