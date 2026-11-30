@@ -10,7 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Set up MATLAB
         uses: matlab-actions/setup-matlab@v3
         with:
@@ -26,3 +26,13 @@ jobs:
         with:
           select-by-folder: tests
           source-folder: src
+          code-coverage-cobertura: coverage.xml
+      - name: Report MATLAB line coverage in CI log
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root=ET.parse('coverage.xml').getroot()
+          print('V7 MATLAB COVERAGE', {k:root.attrib.get(k) for k in ('line-rate','lines-covered','lines-valid')})
+          for c in root.findall('.//class'):
+              print('V7 FILE COVERAGE',c.get('filename'),c.get('line-rate'))
+          PY
