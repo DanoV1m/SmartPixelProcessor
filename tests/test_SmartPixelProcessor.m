@@ -23,11 +23,10 @@ classdef test_SmartPixelProcessor < matlab.unittest.TestCase
             app.loadImageFile(input);
             app.saveImageFile(output);
             testCase.verifyEqual(imread(output),image);
-            app.AnalysisDropDown.Value='FFT';
-            app.loadImageFile(input);
-            testCase.verifyTrue(contains(app.HistogramAxes.Title.String,'FFT'));
+            testCase.verifyTrue(contains(app.SpectrumAxes.Title.String,'FFT'));
+            testCase.verifyTrue(contains(app.HistogramAxes.Title.String,'Intensity Distribution'));
             app.resetControls();
-            testCase.verifyEqual(app.AnalysisDropDown.Value,'Histogram');
+            testCase.verifyTrue(contains(app.SpectrumAxes.Title.String,'FFT'));
             testCase.verifyTrue(contains(app.QualityLabel.Text,'SSIM'));
         end
 
