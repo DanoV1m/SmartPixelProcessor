@@ -40,11 +40,11 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
     methods (Access = private)
         function startupFcn(app)
             app.StatusLabel.Text = 'Ready. Load an image to begin.';
-            app.setFormula();
             app.updateImageAndDisplay();
         end
 
         function updateImageAndDisplay(app)
+            app.setFormula();
             if isempty(app.OriginalImage)
                 cla(app.OriginalImageAxes);
                 cla(app.ProcessedImageAxes);
@@ -329,7 +329,6 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         end
 
         function onParameterChanged(app)
-            app.setFormula();
             app.updateImageAndDisplay();
         end
 
@@ -369,7 +368,6 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             app.EdgeMethodDropDown.Value = 'Canny';
             app.FilterDropDown.Value = 'None';
             app.AnalysisDropDown.Value = 'Histogram';
-            app.setFormula();
             app.updateImageAndDisplay();
             app.StatusLabel.Text = 'Reset controls to default values.';
         end
