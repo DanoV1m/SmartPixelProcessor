@@ -36,7 +36,7 @@ disp(Y(1, [1 65 129 193 256]))
 delete(sample);
 ```
 
-Expected pixels: `20  116  212  255  255`. The app scales intensities by 1.5, adds 20, then clips to the 8-bit range. Of the 256 input levels, 99 exceed 255 before clipping (about 38.7%). The controls and loaded ramp remain in the app. For a visual comparison, load any image you have permission to use, adjust the sliders, then switch between **Histogram** and **FFT**.
+Expected pixels: `20  116  212  255  255`. The app scales intensities by 1.5, adds 20, then clips to the 8-bit range. Of the 256 input levels, 99 exceed 255 before clipping (about 38.7%). The controls and loaded ramp remain in the app. For a visual comparison, load any image you have permission to use, and drag either slider to watch the processed image, histogram, and FFT update together.
 
 **No MATLAB?** From the repository root, run `python examples/verify_ramp.py` (Python 3, no extra packages). It reproduces the five reference pixels and clipping count above. It does not exercise the MATLAB application.
 
@@ -65,7 +65,7 @@ This standalone file works offline, with no MATLAB, dependencies, or account. It
 - ** Clip-Safe Processing**: Automatically bounds transformed pixel values to the valid `[0,255]` range.
 - ** Edge Detection**: Choose between Canny or Sobel edge detection in real time.
 - ** Side-by-Side Comparison**: Display original and processed images concurrently for instant feedback.
-- ** Live Histograms**: Render real-time RGB/grayscale intensity histograms on demand.
+- ** Live analysis**: Keep the original/processed histogram and the processed FFT visible together.
 - ** Export**: Save your processed output as a standard high-quality image file.
 
 ---
@@ -75,33 +75,29 @@ This standalone file works offline, with no MATLAB, dependencies, or account. It
 ### Getting Started
 1. Open MATLAB and navigate to the project directory.
 2. Launch the application (see [Quick start](#quick-start)).
-3. The app window will open displaying three main panels:
-   - **Original Image** (left panel)
-   - **Processed Image** (center panel)
-   - **Histogram** (right panel)
+3. On a wide window, the processed and original images are above the histogram and FFT. In narrow windows the four panels stack instead of hiding analyses behind a selector.
 
 ### Load an Image
 - Click the **Load** button.
 - Select any supported image file (`PNG`, `JPG`, `TIFF`, or `BMP`).
-- The original image appears in the left panel, and the processed image and histogram will update automatically.
+- The original stays fixed for comparison. The processed image, histogram and FFT refresh together.
 
 ### Adjusting Controls
 - **Brightness**: Drag the slider to add an offset to each pixel. Move right to brighten, left to darken.
-- **Contrast**: Drag the slider to scale the intensity range.
+- **Contrast**: Drag the slider to scale the intensity range. Both sliders update a bounded preview during movement and apply the full-resolution result when released.
 - **Grayscale**: Toggle the switch to convert RGB channels to grayscale.
 - **Edge Detection**: Toggle on to view the extracted edges of the image as a binary map.
 - **Edge Method**: Swap between **Canny** (for cleaner, noise-resistant edges) and **Sobel** (for simple gradient boundaries).
 
 ### Histogram Interpretation
-- The live histogram plots pixel counts against intensity levels.
-- For grayscale images, it shows the distribution of a single channel.
-- For color images, it plots the distribution of the active processed output.
+- The dashed line shows the original; the solid line shows the processed image. Each line shows the share of intensity samples so the input and output remain comparable.
+- A grayscale image contributes one sample per pixel; a color image contributes one sample per channel.
 - **Narrow peaks** indicate low contrast (limited tonal range).
 - **Wide spreads** represent high contrast.
 - **Spikes at the edges** (0 or 255) indicate clipping in shadows or highlights.
 
 ### Saving Results & Resetting
-- **Save**: Click **Save** to write the current processed image to disk.
+- **Save Image**: Writes the last applied full-resolution image, not an in-progress preview.
 - **Reset**: Click **Reset** to return all sliders to zero and disable active switches.
 
 ### Tips & Tricks
@@ -176,6 +172,7 @@ classDiagram
         +OriginalImageAxes
         +ProcessedImageAxes
         +HistogramAxes
+        +SpectrumAxes
         +BrightnessSlider
         +ContrastSlider
         +GrayscaleSwitch
@@ -193,8 +190,8 @@ classDiagram
         -applyLinearTransform()
         -clipImage()
         -detectEdges()
-        -updateHistogram()
-        -setFormula()
+        -renderFrame()
+        -updateFormula()
         -onParameterChanged()
         -onLoadButtonPushed()
         -onSaveButtonPushed()
@@ -217,6 +214,7 @@ flowchart TD
         O_Axes[Original Image Axes]
         P_Axes[Processed Image Axes]
         H_Axes[Histogram Axes]
+        F_Axes[FFT Axes]
     end
 
     subgraph Pipeline ["Processing Pipeline"]
@@ -246,6 +244,7 @@ flowchart TD
         
         ProcessedImage -->|Calculate| HistOp[Update Histogram]
         HistOp -->|Render| H_Axes
+        ProcessedImage -->|Compute spectrum| F_Axes
         
         SaveBtn -->|Trigger Click| SaveOp([Save Processed Image to Disk])
         ProcessedImage --> SaveOp
@@ -270,7 +269,7 @@ flowchart TD
 |  **Contrast Slider** | Scales pixel values by `c = 1 + contrast/50` | Range: `-50` to `50` |
 |  **Grayscale Switch** | Converts RGB to grayscale | Uses `0.299R + 0.587G + 0.114B` |
 |  **Spatial filter** | Applies filtering after clipping | None, Gaussian, Median, or Sharpen |
-|  **Analysis** | Switches the chart | Histogram or FFT |
+|  **Live plots** | Histogram and FFT shown together | Dashed original vs. solid processed for the histogram |
 |  **Edge Detection Switch** | Enables edge extraction | Applies post-clip edge masking |
 |  **Edge Method Dropdown** | Selects Canny or Sobel | Swaps underlying filter kernel |
 |  **Load Button** | Loads a new image | Supports `PNG`, `JPG`, `TIFF`, `BMP` |
@@ -285,7 +284,7 @@ flowchart TD
 
 - **MATLAB App Designer** / `matlab.apps.AppBase`
 - **Core MATLAB Image Processing Toolbox** functions
-- Built-in algorithms: `edge`, `rgb2gray`, `im2uint8`, `imshow`, `histogram`
+- Built-in algorithms: `edge`, `rgb2gray`, `im2uint8`, `imshow`, `histcounts`, `fft2`
 - **GitHub Actions** for Continuous Integration (CI)
 
 ---
@@ -309,4 +308,4 @@ Run `addpath('src'); runtests('tests')` in MATLAB R2024a with Image Processing T
 The maintained app supports Gaussian smoothing (sigma 1), 3-by-3 median filtering and unsharp masking. Filters run after intensity clipping and before optional edge detection. `pixelFilter` and `pixelSpectrum` are callable independently of the UI. The legacy App Designer file is not synchronized.
 
 ### Frequency analysis and similarity metrics
-The analysis selector switches between histogram and centered log-magnitude FFT. PSNR and mean per-channel SSIM compare same-size uint8 images against the loaded original; they are similarity measures, not proof that filtering improves quality. Grayscale conversion of RGB or edge extraction changing dimensions makes the direct comparison unavailable.
+The histogram and centered log-magnitude FFT both stay visible. The FFT uses a working sample capped at 480 pixels on the longer side; that cap does not affect the saved image. PSNR and SSIM update when the slider is released. PSNR and mean per-channel SSIM compare same-size uint8 images against the loaded original; they are similarity measures, not proof that filtering improves quality. Grayscale conversion of RGB or edge extraction changing dimensions makes the direct comparison unavailable.
