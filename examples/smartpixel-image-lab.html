@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-RP7RQmtaL6Qc5mL3DH/i9iuw9PL9SnlRm5pmzLRZ/mY='; script-src 'sha256-oq3RNWJhzWy5B5q3hkK6PKXm5tOFQPyHlFX3/XxmaDY=' 'sha256-6DGsWZn/klc/NWRia34Izzw/uX+pGbs33569lCFrqvo='; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SmartPixel · Image Lab</title>
+<style>
+:root{--paper:#f7f7f1;--surface:#fff;--ink:#182739;--muted:#465c71;--line:#d5dde2;--accent:#193d78;--blue:#234c9b;--amber:#9b4208;--focus:#9b4208;--subtle:#eef3f9}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{width:min(1200px,100%);margin:auto;padding:clamp(16px,4vw,42px)}h1,h2,p{margin:0}h1{font-size:clamp(2.35rem,6vw,4.6rem);letter-spacing:-.055em;line-height:.97}h2{font-size:1.05rem;letter-spacing:-.02em}.eyebrow{font-weight:750;letter-spacing:.11em;text-transform:uppercase;font-size:.75rem;color:var(--accent)}.masthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:16px;gap:10px;margin-bottom:20px}.stamp{border:1px solid #aebed2;padding:3px 9px;border-radius:99px;color:var(--accent);font-size:.75rem;font-weight:650;white-space:nowrap}.intro{display:grid;grid-template-columns:1fr minmax(230px,370px);align-items:end;gap:16px;margin-bottom:23px}.intro p,.subtext{color:var(--muted)}.work{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(240px,1fr);gap:15px;align-items:start}.panel{border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:clamp(12px,2vw,20px);min-width:0}.side{display:grid;gap:13px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.panepair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.panepair figure{margin:0;min-width:0}.panepair figcaption{padding:4px 0 7px;font-weight:700;font-size:.88rem}.panepair canvas{border-radius:6px;background:#152b43;display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #9caaba}.chooser{display:flex;gap:4px;flex-wrap:wrap}.chooser button,.presets button,#reset{font:inherit;font-weight:650;background:white;color:var(--accent);padding:.35em .65em;border:1px solid #aebed2;border-radius:6px;min-height:40px;cursor:pointer}.chooser button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}button:hover{box-shadow:0 0 0 1px var(--accent)}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.presets button{font-size:.82rem}.control{margin-top:9px}.control label{display:flex;justify-content:space-between;font-weight:700;gap:6px}.control output{color:var(--accent);font-variant-numeric:tabular-nums}.control input{width:100%;margin:0;min-height:36px;accent-color:var(--blue);cursor:pointer}.limit{display:flex;justify-content:space-between;font-size:.77rem;color:var(--muted);margin-top:-4px}.hint{font-size:.84rem;color:var(--muted);margin-top:8px}.metricgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.metric{background:var(--subtle);border-radius:7px;padding:8px}.metric strong{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}.metric span{font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.plothead{margin:20px 0 7px;border-top:1px solid var(--line);padding-top:15px}.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:4px}.key::before{display:inline-block;width:18px;content:'';margin:0 5px 3px 0;border-top:3px solid var(--blue);vertical-align:middle}.key.before::before{border-top:2px dashed #5d6d7f}.plot{display:block;width:100%;height:auto;min-height:102px}.plot text{fill:var(--muted);font:15px system-ui,sans-serif}.plot path{fill:none;stroke-width:1.8;vector-effect:non-scaling-stroke}.plot line{stroke:#c5d1df;stroke-width:1}.reference{margin-top:9px}.reference summary{font-weight:675;color:var(--accent);cursor:pointer;min-height:36px}.reference table{width:100%;border-collapse:collapse;font-size:.86rem;table-layout:fixed;font-variant-numeric:tabular-nums}.reference th,.reference td{border-bottom:1px solid var(--line);text-align:right;padding:5px 2px}.reference th:first-child,.reference td:first-child{text-align:left;width:27%}.reference td:first-child{font-weight:650}footer{border-top:1px solid var(--line);padding-top:12px;margin-top:18px;font-size:.86rem;color:var(--muted)}.formula{font-family:ui-monospace,monospace;color:var(--accent);overflow-wrap:anywhere}[hidden]{display:none}.noscript{color:#8b240a;font-weight:700}@media(max-width:750px){.intro{grid-template-columns:minmax(0,1fr)}.work{display:flex;flex-direction:column}.panel{width:100%}.side{width:100%;order:-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side .panel{height:100%}}@media(max-width:480px){.side{display:contents}.controls{order:-1}.readout{order:1}.masthead{margin-bottom:15px}.intro{margin-bottom:15px}.presets button{min-height:44px}}
+</style></head><body><main>
+<header class="masthead"><p class="eyebrow">SmartPixelProcessor · browser model</p><span class="stamp">Offline · no uploads</span></header>
+<div class="intro"><h1>Image Lab</h1><p>See how brightness and contrast change an image, then use the histogram to find what was lost to clipping.</p></div>
+<noscript><p class="noscript">Enable JavaScript to run this offline model.</p></noscript>
+<div class="work">
+<section class="panel workspace" aria-labelledby="workspace-title">
+<div class="panelhead"><h2 id="workspace-title">01 · Image comparison</h2>
+<div class="chooser" role="group" aria-label="Synthetic image scene">
+<button type="button" id="choose-ramp" aria-pressed="true">Gray ramp</button><button type="button" id="choose-scene" aria-pressed="false">Dusk scene</button>
+</div></div>
+<div class="panepair">
+<figure><figcaption>Before</figcaption><canvas id="before-image" width="256" height="144" role="img" aria-label="Original grayscale ramp from black to white">Original source image.</canvas></figure>
+<figure><figcaption>After</figcaption><canvas id="after-image" width="256" height="144" role="img" aria-label="Adjusted grayscale ramp">Adjusted image.</canvas></figure>
+</div>
+<div class="panelhead plothead"><h2>02 · Intensity distribution</h2><p class="subtext" id="plot-units">256 gray levels</p></div>
+<div class="legend" aria-hidden="true"><span class="key before">Before · dashed</span><span class="key">After · solid</span></div>
+<svg class="plot" viewBox="0 0 560 135" role="img" aria-labelledby="hist-title hist-desc" preserveAspectRatio="none">
+<title id="hist-title">Overlaid intensity histograms</title><desc id="hist-desc">Original and adjusted counts by intensity level.</desc>
+<line x1="31" y1="109" x2="544" y2="109"/><line x1="31" y1="63" x2="544" y2="63"/><line x1="31" y1="17" x2="544" y2="17"/>
+<path id="hist-before" stroke="#5d6d7f" stroke-dasharray="4 3"/><path id="hist-after" stroke="#234c9b"/>
+<text x="31" y="131">0</text><text x="288" y="131" text-anchor="middle">128</text><text x="544" y="131" text-anchor="end">255</text>
+</svg><p class="hint" id="hist-note">Linear count axis, shared by both traces.</p>
+<details class="reference" id="reference"><summary>Inspect five ramp samples</summary>
+<table><thead><tr><th scope="col">Input</th><th scope="col">0</th><th scope="col">64</th><th scope="col">128</th><th scope="col">192</th><th scope="col">255</th></tr></thead>
+<tbody><tr><th scope="row">Output</th><td data-sample="0">20</td><td data-sample="64">116</td><td data-sample="128">212</td><td data-sample="192">255</td><td data-sample="255">255</td></tr></tbody></table>
+</details>
+</section>
+<div class="side">
+<section class="panel controls" aria-labelledby="adjust-title"><div class="panelhead"><h2 id="adjust-title">Adjust the image</h2><button id="reset" type="button">Reset</button></div>
+<div class="control"><label for="brightness">Brightness <output for="brightness" id="brightness-value">+20</output></label><input id="brightness" type="range" min="-100" max="100" step="1" value="20"><div class="limit" aria-hidden="true"><span>−100</span><span>+100</span></div></div>
+<div class="control"><label for="contrast">Contrast <output for="contrast" id="contrast-value">+25</output></label><input id="contrast" type="range" min="-50" max="50" step="1" value="25"><div class="limit" aria-hidden="true"><span>−50</span><span>+50</span></div></div>
+<p class="hint formula" id="formula">gain 1.50 × input + 20</p><p class="hint">Presets</p>
+<div class="presets"><button id="preset-reference" type="button">Reference</button><button id="preset-shadow" type="button">Crush shadows</button><button id="preset-neutral" type="button">Neutral</button></div>
+</section>
+<section class="panel readout" aria-labelledby="clip-title"><h2 id="clip-title">What clipped?</h2>
+<div class="metricgrid">
+<div class="metric"><span>Below black</span><strong id="clip-low">0</strong></div><div class="metric"><span>Above white</span><strong id="clip-high">99</strong></div>
+</div><p id="clip-summary" class="hint" role="status">99 of 256 input levels clipped (38.7%).</p><p class="hint">Clipping is counted before rounding; exact black and white endpoints do not count.</p></section>
+</div></div>
+<footer><strong>Scope:</strong> standalone, synthetic image demo using <span class="formula">gain = 1 + contrast / 50</span>. Not a MATLAB run. The desktop project has additional filters and analyses that this page does not simulate.</footer>
+</main>
+<script id="smartpixel-model">
+"use strict";
+const SmartPixelModel = (() => {
+  function transform(values, brightness, contrast) {
+    const gain = 1 + contrast / 50;
+    const before = new Uint32Array(256), after = new Uint32Array(256);
+    const output = new Uint8Array(values.length);
+    let low = 0, high = 0;
+    values.forEach((value, i) => {
+      const raw = gain * value + brightness;
+      if(raw < 0) low++;
+      if(raw > 255) high++;
+      const clipped = Math.round(Math.min(255, Math.max(0, raw)));
+      output[i] = clipped;
+      before[value]++;
+      after[clipped]++;
+    });
+    return { output, gain, low, high, before, after };
+  }
+  const ramp = Uint8Array.from({length:256}, (_,i) => i);
+  function scene(width, height) {
+    const data = new Uint8Array(width*height);
+    for(let y=0;y<height;y++) for(let x=0;x<width;x++){
+      const skyline = 77 + 7 * Math.sin((x+14)/24) + 10 * Math.sin(x/42);
+      let tone = y < skyline ? 125 + (height-y)*.58 : 45 + (height-y)*.20;
+      if((x-181)**2 + (y-43)**2 < 17**2) tone = 239;
+      const towers = [[26,58,34],[48,50,70],[85,64,49],[113,67,60],[150,75,45]];
+      for(const [left, top, shade] of towers) if(x>=left && x<left+18 && y>=top && y<111){
+        tone = (x-left)%6<2 && (y-top)%11<4 ? 177 : shade;
+      }
+      if(y>107 && Math.abs(x-(122+(y-107)*.45)) < (y-107)*.84+5) tone = 97;
+      if(y>110 && x>190) tone += (x+y)%11-5;
+      data[y*width+x] = Math.max(0,Math.min(255,Math.round(tone)));
+    }
+    return data;
+  }
+  return { transform, ramp, scene };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.getElementById(s), W = 256, H = 144;
+  const L = 31, R = 544, T = 17, B = 109;
+  const still = SmartPixelModel.scene(W,H);
+  let mode = "ramp";
+  function paint(id, pixels){
+    const ctx = $(id).getContext("2d"), frame = ctx.createImageData(W,H);
+    for(let i=0;i<W*H;i++){
+      const v = pixels[mode==="ramp" ? i%W : i];
+      frame.data.set([v,v,v,255],i*4);
+    }
+    ctx.putImageData(frame,0,0);
+  }
+  function path(counts, max) {
+    return Array.from(counts,(n,i) => (i ? "L" : "M")+
+      (L+(R-L)*i/255).toFixed(2)+","+(B-(B-T)*n/max).toFixed(2)).join("");
+  }
+  function refresh(){
+    const brightness = Number($("brightness").value), contrast = Number($("contrast").value);
+    const source = mode === "ramp" ? SmartPixelModel.ramp : still;
+    const calc = SmartPixelModel.transform(source,brightness,contrast);
+    const sum = calc.low+calc.high, unit = mode === "ramp" ? "input levels" : "pixels";
+    const signed = n => n > 0 ? "+"+n : String(n);
+    $("brightness-value").value = signed(brightness);
+    $("contrast-value").value = signed(contrast);
+    $("formula").textContent = "gain "+calc.gain.toFixed(2)+" × input "+(brightness<0 ? "− "+(-brightness) : "+ "+brightness);
+    $("clip-low").textContent=calc.low.toLocaleString("en-US");
+    $("clip-high").textContent=calc.high.toLocaleString("en-US");
+    $("clip-summary").textContent=sum.toLocaleString("en-US")+" of "+source.length.toLocaleString("en-US")+" "+unit+" clipped ("+(100*sum/source.length).toFixed(1)+"%).";
+    $("plot-units").textContent=mode==="ramp" ? "256 gray levels" : "36,864 gray pixels";
+    $("before-image").setAttribute("aria-label",mode==="ramp" ? "Original grayscale ramp from black to white" : "Original grayscale synthetic city at dusk");
+    $("after-image").setAttribute("aria-label",(mode==="ramp" ? "Adjusted grayscale ramp" : "Adjusted grayscale city at dusk")+". "+$("clip-summary").textContent);
+    const max = Math.max(1,...calc.before,...calc.after);
+    $("hist-before").setAttribute("d",path(calc.before,max));
+    $("hist-after").setAttribute("d",path(calc.after,max));
+    $("hist-desc").textContent="Original dashed and adjusted solid counts by intensity from 0 to 255. Shared linear scale up to "+ max+". "+$("clip-summary").textContent;
+    $("hist-note").textContent="Shared linear scale: 0–"+max.toLocaleString("en-US")+" counts per intensity.";
+    document.querySelectorAll("[data-sample]").forEach(el=>el.textContent = mode==="ramp" ? calc.output[+el.dataset.sample] : "");
+    $("reference").hidden = mode!=="ramp";
+    $("choose-ramp").setAttribute("aria-pressed",String(mode==="ramp"));
+    $("choose-scene").setAttribute("aria-pressed",String(mode==="scene"));
+    paint("before-image",source); paint("after-image",calc.output);
+  }
+  function set(brightness, contrast) {
+    $("brightness").value=brightness; $("contrast").value=contrast; refresh();
+  }
+  function choose(scene){mode=scene; refresh();}
+  $("choose-ramp").addEventListener("click",()=>choose("ramp"));
+  $("choose-scene").addEventListener("click",()=>choose("scene"));
+  for(const id of ["brightness","contrast"]) $(id).addEventListener("input",refresh);
+  $("preset-reference").addEventListener("click",()=>{mode="ramp";set(20,25);});
+  $("preset-shadow").addEventListener("click",()=>set(-40,10));
+  $("preset-neutral").addEventListener("click",()=>set(0,0));
+  $("reset").addEventListener("click",()=>{mode="ramp";set(20,25);});
+  refresh();
+})();
+</script></body></html>
