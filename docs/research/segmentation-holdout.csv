@@ -1,0 +1,5 @@
+subset,frames,method,mean_iou,mean_dice
+BBBC039 fluorescence,20,Selector,0.769990870233714,0.847641779316279
+BBBC039 fluorescence,20,Global Otsu,0.908344737277633,0.951844937066506
+BBBC038 bright-background color,12,Selector,0.512200524077341,0.657716283661877
+BBBC038 bright-background color,12,Global Otsu,0.596943798555469,0.722490835251525
