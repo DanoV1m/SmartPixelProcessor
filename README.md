@@ -6,9 +6,15 @@
 
 A MATLAB workbench for comparing an image before and after contrast, grayscale, spatial filters and edge detection. Inspect the result with histograms, an FFT view and full-reference similarity metrics.
 
-[Launch the app](#quick-start) · [Try a 60-second example](#try-a-60-second-example) · [Read the measured research case](docs/RESEARCH_EVIDENCE.md)
+[Launch the app](#quick-start) · [See before and after](#before-and-after) · [Try a 60-second example](#try-a-60-second-example) · [Read the measured research case](docs/RESEARCH_EVIDENCE.md)
 
-![SmartPixelProcessor image-processing workspace](docs/assets/hero-screenshot.png)
+## Before and after
+
+<img src="docs/assets/tone-ramp-comparison.svg" alt="Before: a grayscale ramp from 0 to 255. After: the ramp starts at 20, brightens faster and flattens at white across 99 input levels." width="640">
+
+**Settings:** brightness +20 and contrast 25 (gain 1.5). Of 256 input levels, 99 exceed 255 before clipping. The graphic is a synthetic reference, not a capture of a MATLAB run.
+
+Reproduce it with `python examples/render_ramp_comparison.py` (Python 3, no added packages). [View the MATLAB workspace](docs/assets/hero-screenshot.png).
 
 ##  Features
 
