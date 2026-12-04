@@ -29,12 +29,15 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         ProcessedImage uint8
         Viewport
         WorkspaceGrid
+        ActionBar
+        ControlGroup
         ControlsGrid
         ControlItems
         PlotGrid
         PlotCards
         CompactControls = []
         PlotMode = []
+        ImageFirst = []
     end
 
     methods (Access = private)
@@ -145,35 +148,44 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         end
 
         function createComponents(app)
+            % Bring back the original app's pale aqua canvas and warm reset accent.
+            aqua = [0.88 0.95 0.96];
+            ink = [0.10 0.17 0.20];
             app.UIFigure = uifigure('Name','SmartPixelProcessor', ...
                 'Position',[100 100 1250 720],'Visible','off', ...
-                'AutoResizeChildren','off','Color',[0.94 0.95 0.97]);
+                'AutoResizeChildren','off','Color',aqua);
             app.Viewport = uipanel(app.UIFigure,'BorderType','none', ...
-                'BackgroundColor',[0.94 0.95 0.97]);
+                'BackgroundColor',aqua);
 
             app.WorkspaceGrid = uigridlayout(app.Viewport,[4 1], ...
                 'Tag','SmartPixelWorkspace','Scrollable','on', ...
                 'Padding',[14 12 14 12],'RowSpacing',10, ...
-                'ColumnWidth',{'1x'},'BackgroundColor',[0.94 0.95 0.97]);
+                'ColumnWidth',{'1x'},'BackgroundColor',aqua);
             app.WorkspaceGrid.RowHeight = {38,162,320,78};
 
-            toolbar = uigridlayout(app.WorkspaceGrid,[1 3], ...
-                'Padding',[0 0 0 0],'ColumnSpacing',8, ...
-                'ColumnWidth',{'1x','1x','1x'});
-            toolbar.Layout.Row = 1;
-            app.LoadButton = uibutton(toolbar,'push','Text','Load image', ...
-                'BackgroundColor',[0.13 0.28 0.57],'FontColor',[1 1 1], ...
-                'FontWeight','bold', ...
+            app.ActionBar = uigridlayout(app.WorkspaceGrid,[1 5], ...
+                'Tag','SmartPixelActions','Padding',[0 0 0 0], ...
+                'ColumnSpacing',8,'BackgroundColor',aqua);
+            app.ActionBar.Layout.Row = 1;
+            app.LoadButton = uibutton(app.ActionBar,'push','Text','Load Image', ...
+                'BackgroundColor',[0.98 0.98 0.97],'FontColor',ink, ...
+                'FontSize',13,'FontWeight','bold', ...
                 'ButtonPushedFcn',@(~,~) app.onLoadButtonPushed());
-            app.SaveButton = uibutton(toolbar,'push','Text','Save output', ...
+            app.SaveButton = uibutton(app.ActionBar,'push','Text','Save Image', ...
+                'BackgroundColor',[0.98 0.98 0.97],'FontColor',ink,'FontSize',13, ...
                 'ButtonPushedFcn',@(~,~) app.onSaveButtonPushed());
-            app.ResetButton = uibutton(toolbar,'push','Text','Reset', ...
+            app.ResetButton = uibutton(app.ActionBar,'push','Text','Reset to Default', ...
+                'BackgroundColor',[0.96 0.68 0.13],'FontColor',ink, ...
+                'FontSize',13,'FontWeight','bold', ...
                 'ButtonPushedFcn',@(~,~) app.onResetButtonPushed());
 
-            controls = uipanel(app.WorkspaceGrid,'Title','Adjustments','FontWeight','bold');
-            controls.Layout.Row = 2;
-            app.ControlsGrid = uigridlayout(controls,[8 4], ...
-                'Padding',[12 7 14 8],'RowSpacing',3,'ColumnSpacing',10);
+            app.ControlGroup = uipanel(app.WorkspaceGrid,'Title','Image Adjustments', ...
+                'Tag','SmartPixelAdjustments','FontSize',13,'FontWeight','bold', ...
+                'BackgroundColor',aqua,'ForegroundColor',ink);
+            app.ControlGroup.Layout.Row = 2;
+            app.ControlsGrid = uigridlayout(app.ControlGroup,[8 4], ...
+                'Padding',[12 7 14 8],'RowSpacing',3,'ColumnSpacing',10, ...
+                'BackgroundColor',aqua);
             app.ControlsGrid.ColumnWidth = {112,'1x',112,'1x'};
             app.ControlsGrid.RowHeight = {38,29,27,27,1,1,1,1};
             g = app.ControlsGrid;
@@ -233,17 +245,19 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
 
             app.PlotGrid = uigridlayout(app.WorkspaceGrid,[3 6], ...
                 'Tag','SmartPixelPlots','Padding',[0 0 0 0], ...
-                'ColumnSpacing',8,'RowSpacing',8,'ColumnWidth',repmat({'1x'},1,6));
+                'ColumnSpacing',8,'RowSpacing',8,'ColumnWidth',repmat({'1x'},1,6), ...
+                'BackgroundColor',aqua);
             app.PlotGrid.Layout.Row = 3;
             app.PlotGrid.RowHeight = {'1x',1,1};
-            [original,app.OriginalImageAxes] = app.createPlot('Original',1,[1 2]);
-            [processed,app.ProcessedImageAxes] = app.createPlot('Processed',1,[3 4]);
-            [analysis,app.HistogramAxes] = app.createPlot('Analysis output',1,[5 6]);
+            [original,app.OriginalImageAxes] = app.createPlot('Original Reference',1,[5 6]);
+            [processed,app.ProcessedImageAxes] = app.createPlot('Processed Image',1,[3 4]);
+            [analysis,app.HistogramAxes] = app.createPlot('Histogram / FFT',1,[1 2]);
             app.PlotCards = [original processed analysis];
             title(app.HistogramAxes,'Histogram');
 
             footer = uigridlayout(app.WorkspaceGrid,[2 1], ...
-                'RowHeight',{'1x','1x'},'RowSpacing',4,'Padding',[0 0 0 0]);
+                'RowHeight',{'1x','1x'},'RowSpacing',4,'Padding',[0 0 0 0], ...
+                'BackgroundColor',aqua);
             footer.Layout.Row = 4;
             app.StatusLabel = uilabel(footer,'Text','','FontWeight','bold','WordWrap','on');
             app.FormulaLabel = uilabel(footer,'Text','','FontAngle','italic','WordWrap','on');
@@ -256,6 +270,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             % Keep the UI axes inside a non-scrollable panel; only the
             % workspace scrolls when a compact window cannot fit the plots.
             card = uipanel(app.PlotGrid,'Title',caption,'FontWeight','bold', ...
+                'FontSize',13,'ForegroundColor',[0.10 0.17 0.20], ...
                 'Scrollable','off','BackgroundColor',[1 1 1]);
             app.place(card,row,columns);
             inner = uigridlayout(card,[1 1],'Padding',[8 6 8 6], ...
@@ -268,6 +283,33 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             width = bounds(3);
             height = bounds(4);
             app.Viewport.Position = [1 1 width height];
+            imageFirst = width >= 1000;
+            if ~isequal(app.ImageFirst,imageFirst)
+                app.ImageFirst = imageFirst;
+                if imageFirst
+                    % Desktop follows the original, image-first workflow.
+                    app.PlotGrid.Layout.Row = 1;
+                    app.ActionBar.Layout.Row = 2;
+                    app.ControlGroup.Layout.Row = 3;
+                    app.ActionBar.ColumnWidth = {'1x',126,126,146,'1x'};
+                    actionColumns = [2 3 4];
+                else
+                    % Keep common actions visible before the scrolling previews.
+                    app.ActionBar.Layout.Row = 1;
+                    app.ControlGroup.Layout.Row = 2;
+                    app.PlotGrid.Layout.Row = 3;
+                    app.ActionBar.ColumnWidth = {'1x','1x','1x',1,1};
+                    actionColumns = [1 2 3];
+                end
+                app.place(app.LoadButton,1,actionColumns(1));
+                app.place(app.SaveButton,1,actionColumns(2));
+                app.place(app.ResetButton,1,actionColumns(3));
+            end
+            if width < 460
+                app.ResetButton.Text = 'Reset';
+            else
+                app.ResetButton.Text = 'Reset to Default';
+            end
             compactControls = width < 680;
             if ~isequal(app.CompactControls,compactControls)
                 app.CompactControls = compactControls;
@@ -296,12 +338,12 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
 
             if width >= 1000
                 plotMode = 3;
-                rows = [1 1 1]; columns = [1 2; 3 4; 5 6];
+                rows = [1 1 1]; columns = [5 6; 3 4; 1 2];
                 plotRows = {'1x',1,1};
                 minPlots = 316;
             elseif width >= 620
                 plotMode = 2;
-                rows = [1 1 2]; columns = [1 3; 4 6; 1 6];
+                rows = [1 1 2]; columns = [4 6; 1 3; 1 6];
                 plotRows = {'1x','1x',1};
                 minPlots = 526;
             else
@@ -320,7 +362,12 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             % Fixed minimums let the workspace scroll rather than squash plots.
             % The same axes and controls survive all resizes.
             otherHeight = 38 + controlsHeight + 78 + 24 + 30;
-            app.WorkspaceGrid.RowHeight = {38,controlsHeight,max(minPlots,height-otherHeight),78};
+            plotHeight = max(minPlots,height-otherHeight);
+            if imageFirst
+                app.WorkspaceGrid.RowHeight = {plotHeight,38,controlsHeight,78};
+            else
+                app.WorkspaceGrid.RowHeight = {38,controlsHeight,plotHeight,78};
+            end
         end
 
         function place(~,component,row,columns)
