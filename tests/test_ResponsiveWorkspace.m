@@ -68,6 +68,7 @@ classdef test_ResponsiveWorkspace < matlab.unittest.TestCase
             app.ContrastSlider.Value = 25;
             app.AnalysisDropDown.Value = 'FFT';
             app.loadImageFile(filename);
+            testCase.verifyEqual(app.FormulaLabel.Text,'Output = 1.500 * input +20.0');
             shown = findall(app.ProcessedImageAxes,'Type','image');
             testCase.assertNumElements(shown,1);
             testCase.verifyEqual(shown.CData(1,[1 65 129 193 256]),uint8([20 116 212 255 255]));
