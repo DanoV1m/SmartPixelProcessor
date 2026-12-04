@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 337" role="img" aria-labelledby="title" aria-describedby="desc">
+<title id="title">Global Otsu beats the automatic selector on both holdout subsets</title>
+<desc id="desc">Horizontal bars display mean intersection over union from zero to one. Exact values are also available as a table.</desc>
+<style>text{font:15px system-ui,sans-serif;fill:#0f172a}.headline{font-size:24px;font-weight:700}.section{font-weight:650}.muted{fill:#334155}</style>
+<rect width="740" height="337" rx="16" fill="#f1f5f9"/>
+<text x="30" y="44" class="headline">Two microscopy holdouts, same winner</text>
+<text x="30" y="67" class="muted">Mean mask IoU · higher is better · exploratory research only</text>
+<text x="30" y="98" class="section">BBBC039 fluorescence · 20 frames</text>
+<text x="30" y="125">Selector</text><rect x="155" y="110" width="361.9" height="18" rx="5" fill="#64748b"/><text x="525.9" y="125">0.770</text>
+<text x="30" y="155">Global Otsu</text><rect x="155" y="140" width="426.9" height="18" rx="5" fill="#0e7490"/><text x="590.9" y="155">0.908</text>
+<text x="30" y="198" class="section">BBBC038 bright-background color · 12 frames</text>
+<text x="30" y="225">Selector</text><rect x="155" y="210" width="240.7" height="18" rx="5" fill="#64748b"/><text x="404.7" y="225">0.512</text>
+<text x="30" y="255">Global Otsu</text><rect x="155" y="240" width="280.6" height="18" rx="5" fill="#0e7490"/><text x="444.6" y="255">0.597</text>
+<path d="M155 289H625m-470-4v8m235-8v8m235-8v8" stroke="#475569" fill="none"/>
+<text x="155" y="314" text-anchor="middle">0</text><text x="390" y="314" text-anchor="middle">0.5</text><text x="625" y="314" text-anchor="middle">1.0</text>
+</svg>

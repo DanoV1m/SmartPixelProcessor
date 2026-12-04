@@ -1,28 +1,14 @@
-# 🎨 SmartPixelProcessor 📸
+# SmartPixelProcessor
 
 ![MATLAB](https://img.shields.io/badge/MATLAB-R2024a-blue.svg?style=for-the-badge&logo=mathworks)
 ![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)
-![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)
 ![Image Processing](https://img.shields.io/badge/Image_Processing-Toolbox-orange.svg?style=for-the-badge)
-![App Designer](https://img.shields.io/badge/UI-App_Designer-purple.svg?style=for-the-badge)
 
-![SmartPixelProcessor App Interface](docs/assets/hero-screenshot.png)
+A MATLAB workbench for comparing an image before and after contrast, grayscale, spatial filters and edge detection. Inspect the result with histograms, an FFT view and full-reference similarity metrics.
 
-SmartPixelProcessor is a powerful MATLAB App Designer application for interactive image processing. It features live histogram analysis, ITU-R BT.601 grayscale conversion, brightness and contrast control, clip-safe linear transform, and edge detection using Canny and Sobel algorithms.
+[Launch the app](#quick-start) · [Try a 60-second example](#try-a-60-second-example) · [Read the measured research case](docs/RESEARCH_EVIDENCE.md)
 
----
-
-##  Table of Contents
-- [ Features](#-features)
-- [ How to Run](#-how-to-run)
-- [ User Guide](#-user-guide)
-- [ Mathematical Foundations & Algorithms](#-mathematical-foundations--algorithms)
-- [ Architecture & Design](#️-architecture--design)
-- [ Controls Reference](#️-controls-reference)
-- [ Tech Stack](#-tech-stack)
-- [ Repository Contents](#-repository-contents)
-
----
+![SmartPixelProcessor image-processing workspace](docs/assets/hero-screenshot.png)
 
 ##  Features
 
@@ -37,30 +23,43 @@ SmartPixelProcessor is a powerful MATLAB App Designer application for interactiv
 
 ---
 
-## 🚀 How to Run
+## Quick start
 
-### Recommended Method:
-1. Open MATLAB at the repository root.
-2. Run the maintained class implementation:
+Open the cloned repository folder in MATLAB **R2024a with Image Processing Toolbox**. In the Command Window, run:
+
 ```matlab
 addpath('src');
 app = SmartPixelProcessorApp();
 ```
-The maintained class is named `SmartPixelProcessorApp` to avoid MATLAB resolving the same-named legacy `.mlapp` instead. The original `.mlapp` is retained as a historical App Designer artifact and has not been synchronized with this class.
 
-### Alternative Method (Class-based):
-Run directly from the instantiated class:
+This is the maintained entry point. `src/SmartPixelProcessor.m` and the `.mlapp` are historical snapshots; do not launch them for the current features or use them as a second setup path.
+
+## Try a 60-second example
+
+**No MATLAB?** From the repository root, run `python examples/verify_ramp.py` (Python 3, no extra packages). It reproduces the five reference pixels and clipping count below. It does not exercise the MATLAB application.
+
+**In MATLAB:** After launching the app, use a small grayscale ramp with known input values. It requires no image download. The file is written to your temporary directory, not the project:
+
 ```matlab
-app = SmartPixelProcessorApp();
+ramp = repmat(uint8(0:255), 64, 1);
+sample = [tempname, '.png'];
+imwrite(ramp, sample);
+app.resetControls();
+app.BrightnessSlider.Value = 20;
+app.ContrastSlider.Value = 25;
+app.loadImageFile(sample);
+Y = app.processImage(ramp);
+disp(Y(1, [1 65 129 193 256]))
+delete(sample);
 ```
 
----
+Expected pixels: `20  116  212  255  255`. The app scales intensities by 1.5, adds 20, then clips to the 8-bit range. Of the 256 input levels, 99 exceed 255 before clipping (about 38.7%). The controls and loaded ramp remain in the app. For a visual comparison, load any image you have permission to use, adjust the sliders, then switch between **Histogram** and **FFT**.
 
 ## 🎮 User Guide
 
 ### Getting Started
 1. Open MATLAB and navigate to the project directory.
-2. Launch the application (see [How to Run](#-how-to-run)).
+2. Launch the application (see [Quick start](#quick-start)).
 3. The app window will open displaying three main panels:
    - **Original Image** (left panel)
    - **Processed Image** (center panel)
@@ -155,7 +154,7 @@ $$
 ```mermaid
 classDiagram
     class AppBase
-    class SmartPixelProcessor {
+    class SmartPixelProcessorApp {
         +OriginalImage
         +ProcessedImage
         +UIFigure
@@ -186,7 +185,7 @@ classDiagram
         -onSaveButtonPushed()
         -onResetButtonPushed()
     }
-    AppBase <|-- SmartPixelProcessor
+    AppBase <|-- SmartPixelProcessorApp
 ```
 ### Unified Architecture & Data Pipeline
 ```mermaid
@@ -255,6 +254,8 @@ flowchart TD
 |  **Brightness Slider** | Adds an offset `b` to every pixel | Range: `-100` to `100` |
 |  **Contrast Slider** | Scales pixel values by `c = 1 + contrast/50` | Range: `-50` to `50` |
 |  **Grayscale Switch** | Converts RGB to grayscale | Uses `0.299R + 0.587G + 0.114B` |
+|  **Spatial filter** | Applies filtering after clipping | None, Gaussian, Median, or Sharpen |
+|  **Analysis** | Switches the chart | Histogram or FFT |
 |  **Edge Detection Switch** | Enables edge extraction | Applies post-clip edge masking |
 |  **Edge Method Dropdown** | Selects Canny or Sobel | Swaps underlying filter kernel |
 |  **Load Button** | Loads a new image | Supports `PNG`, `JPG`, `TIFF`, `BMP` |
@@ -276,17 +277,18 @@ flowchart TD
 
 ## 📂 Repository Contents
 
-- `src/` — Folder containing main App Designer application source files (`SmartPixelProcessor.m` and `SmartPixelProcessor.mlapp`)
+- `src/` — Folder containing main App Designer application source files (`SmartPixelProcessorApp.m`, with historical snapshots kept separately by filename)
 - `docs/` — Folder containing screenshots and assets
 - `tests/test_SmartPixelProcessor.m` — Comprehensive MATLAB unit tests
-- `examples/demo_script.m` — Headless programmatic demonstration script
+- `examples/verify_ramp.py` — Reproducible 8-bit ramp calculation, no MATLAB required
+- `examples/demo_script.m` — MATLAB demonstration that opens the app and writes example outputs
 - `.github/workflows/matlab.yml` — CI pipeline configuration
 - `CONTRIBUTING.md` — Guidelines for community contributions
 - `LICENSE` — MIT license details
 - `.gitignore` — Standard MATLAB ignore patterns
 
 ## Validation
-Run `addpath('src'); runtests('tests')` in MATLAB R2024a with Image Processing Toolbox. The proposed class changes require MATLAB execution before release.
+Run `addpath('src'); runtests('tests')` in MATLAB R2024a with Image Processing Toolbox. [MATLAB CI for main commit `dd12c5e`](https://github.com/DanoV1m/SmartPixelProcessor/actions/runs/46306299323) passed in R2024a. This run validates that commit, not a later change. Independent exploratory segmentation evidence is documented separately. To check the portable example and research figure without MATLAB, run `python -m unittest discover -s tests -p test_ramp_reference.py`.
 
 ### Spatial filters
 The maintained app supports Gaussian smoothing (sigma 1), 3-by-3 median filtering and unsharp masking. Filters run after intensity clipping and before optional edge detection. `pixelFilter` and `pixelSpectrum` are callable independently of the UI. The legacy App Designer file is not synchronized.
