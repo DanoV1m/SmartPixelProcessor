@@ -91,10 +91,26 @@ classdef test_ResponsiveWorkspace < matlab.unittest.TestCase
     end
 
     methods (Access = private)
-        function resizeTo(~,figureHandle,width,height)
+        function resizeTo(testCase,figureHandle,width,height)
+            workspace = findall(figureHandle,'Tag','SmartPixelWorkspace');
+            viewport = workspace.Parent;
             bounds = figureHandle.Position;
             figureHandle.Position = [bounds(1:2) width height];
-            drawnow;
+            % The native window can deliver the resize callback later on Windows.
+            % Wait for the actual viewport applied by the callback before reading
+            % the controls; do not set their positions or call the callback here.
+            deadline = tic;
+            while toc(deadline) < 8
+                drawnow;
+                if all(abs(viewport.Position(3:4)-[width height]) <= 1)
+                    return;
+                end
+                pause(0.05);
+            end
+            testCase.assertEqual(figureHandle.Position(3:4),[width height], ...
+                'MATLAB did not accept the requested native window size.');
+            testCase.assertEqual(viewport.Position(3:4),[width height], ...
+                'The resize callback did not apply the new workspace size.');
         end
     end
 end
