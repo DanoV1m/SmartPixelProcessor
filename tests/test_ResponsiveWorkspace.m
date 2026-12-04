@@ -20,6 +20,7 @@ classdef test_ResponsiveWorkspace < matlab.unittest.TestCase
             workspace = findall(figures,'Tag','SmartPixelWorkspace');
             testCase.assertNumElements(workspace,1);
             testCase.verifyTrue(strcmp(workspace.Scrollable,'on'));
+            testCase.verifyEqual(app.FormulaLabel.Text,'Output = 1.000 * input +0.0');
 
             testCase.resizeTo(figures,1020,720);
             testCase.verifyEqual([originalCard.Layout.Row processedCard.Layout.Row analysisCard.Layout.Row],[1 1 1]);
@@ -84,6 +85,7 @@ classdef test_ResponsiveWorkspace < matlab.unittest.TestCase
             app.resetControls();
             testCase.verifyEqual(app.AnalysisDropDown.Value,'Histogram');
             testCase.verifyEqual(app.BrightnessSlider.Value,0);
+            testCase.verifyEqual(app.FormulaLabel.Text,'Output = 1.000 * input +0.0');
             testCase.verifyTrue(contains(app.HistogramAxes.Title.String,'Intensity Distribution'));
         end
     end
