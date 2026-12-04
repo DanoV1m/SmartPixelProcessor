@@ -20,21 +20,30 @@ classdef test_ResponsiveWorkspace < matlab.unittest.TestCase
             workspace = findall(figures,'Tag','SmartPixelWorkspace');
             testCase.assertNumElements(workspace,1);
             testCase.verifyTrue(strcmp(workspace.Scrollable,'on'));
+            testCase.verifyEqual(figures.Color,[0.88 0.95 0.96],'AbsTol',1e-6);
+            testCase.verifyEqual(app.ResetButton.BackgroundColor,[0.96 0.68 0.13],'AbsTol',1e-6);
+            testCase.verifyEqual(app.ResetButton.Text,'Reset to Default');
+            views = findall(figures,'Tag','SmartPixelPlots');
+            actions = findall(figures,'Tag','SmartPixelActions');
             testCase.verifyEqual(app.FormulaLabel.Text,'Output = 1.000 * input +0.0');
 
             testCase.resizeTo(figures,1020,720);
             testCase.verifyEqual([originalCard.Layout.Row processedCard.Layout.Row analysisCard.Layout.Row],[1 1 1]);
+            testCase.verifyEqual(originalCard.Layout.Column,[5 6]);
             testCase.verifyEqual(processedCard.Layout.Column,[3 4]);
-            testCase.verifyEqual(analysisCard.Layout.Column,[5 6]);
+            testCase.verifyEqual(analysisCard.Layout.Column,[1 2]);
+            testCase.verifyEqual([views.Layout.Row actions.Layout.Row],[1 2]);
             testCase.verifyEqual(app.ContrastSlider.Layout.Row,1);
-            testCase.verifyEqual(app.LoadButton.Layout.Column,1);
-            testCase.verifyEqual(app.SaveButton.Layout.Column,2);
-            testCase.verifyEqual(app.ResetButton.Layout.Column,3);
+            testCase.verifyEqual(app.LoadButton.Layout.Column,2);
+            testCase.verifyEqual(app.SaveButton.Layout.Column,3);
+            testCase.verifyEqual(app.ResetButton.Layout.Column,4);
 
             testCase.resizeTo(figures,780,600);
             testCase.verifyEqual([originalCard.Layout.Row processedCard.Layout.Row analysisCard.Layout.Row],[1 1 2]);
-            testCase.verifyEqual(processedCard.Layout.Column,[4 6]);
+            testCase.verifyEqual(originalCard.Layout.Column,[4 6]);
+            testCase.verifyEqual(processedCard.Layout.Column,[1 3]);
             testCase.verifyEqual(analysisCard.Layout.Column,[1 6]);
+            testCase.verifyEqual([views.Layout.Row actions.Layout.Row],[3 1]);
             testCase.verifyEqual(app.ContrastSlider.Layout.Row,1);
 
             testCase.resizeTo(figures,520,570);
@@ -44,10 +53,15 @@ classdef test_ResponsiveWorkspace < matlab.unittest.TestCase
             testCase.verifyEqual(app.AnalysisDropDown.Layout.Row,7);
             testCase.verifyGreaterThan(sum([workspace.RowHeight{:}]),520);
             testCase.verifyGreaterThan(app.HistogramAxes.Position(4),100);
+            testCase.verifyEqual(app.ResetButton.Layout.Column,3);
+            testCase.resizeTo(figures,440,570);
+            testCase.verifyEqual(app.ResetButton.Text,'Reset');
 
             testCase.resizeTo(figures,1020,720);
             testCase.verifyEqual([originalCard.Layout.Row processedCard.Layout.Row analysisCard.Layout.Row],[1 1 1]);
-            testCase.verifyEqual(analysisCard.Layout.Column,[5 6]);
+            testCase.verifyEqual(analysisCard.Layout.Column,[1 2]);
+            testCase.verifyEqual([views.Layout.Row actions.Layout.Row],[1 2]);
+            testCase.verifyEqual(app.ResetButton.Text,'Reset to Default');
             testCase.verifyEqual(app.ContrastSlider.Layout.Row,1);
             testCase.verifyTrue(originals == app.OriginalImageAxes);
             testCase.verifyTrue(processed == app.ProcessedImageAxes);
