@@ -6,37 +6,7 @@
 
 A MATLAB workbench for comparing an image before and after contrast, grayscale, spatial filters and edge detection. Inspect the result with histograms, an FFT view and full-reference similarity metrics.
 
-[Try the browser lab](#interactive-image-lab) · [Launch the MATLAB app](#quick-start) · [See before and after](#before-and-after) · [Read the measured research case](docs/RESEARCH_EVIDENCE.md)
-
-## Interactive Image Lab
-
-Compare a gray ramp and a synthetic dusk scene before and after a tone adjustment. Move brightness or contrast to see how the histogram shifts and how many inputs clip to black or white.
-
-1. Open [`smartpixel-image-lab.html`](examples/smartpixel-image-lab.html) in GitHub and choose **Download raw file**.
-2. Open it in a browser. Select **Reference** to reproduce the README example (+20 brightness, +25 contrast) or try **Crush shadows** to see the opposite effect.
-
-This standalone file works offline, with no MATLAB, dependencies, or account. It reproduces the desktop app's grayscale brightness/contrast transform, not its other filters or analyses.
-
-## Before and after
-
-<img src="docs/assets/tone-ramp-comparison.svg" alt="Before: a grayscale ramp from 0 to 255. After: the ramp starts at 20, brightens faster and flattens at white across 99 input levels." width="640">
-
-**Settings:** brightness +20 and contrast 25 (gain 1.5). Of 256 input levels, 99 exceed 255 before clipping. The graphic is a synthetic reference, not a capture of a MATLAB run.
-
-Reproduce it with `python examples/render_ramp_comparison.py` (Python 3, no added packages). [View the MATLAB workspace](docs/assets/hero-screenshot.png).
-
-##  Features
-
-- ** Universal Image Loading**: Load any RGB or grayscale image using a simple UI.
-- ** ITU-R BT.601 Grayscale**: High-quality grayscale conversion with a dedicated toggle.
-- ** Brightness & Contrast**: Granular control with real-time sliders and formula feedback.
-- ** Clip-Safe Processing**: Automatically bounds transformed pixel values to the valid `[0,255]` range.
-- ** Edge Detection**: Choose between Canny or Sobel edge detection in real time.
-- ** Side-by-Side Comparison**: Display original and processed images concurrently for instant feedback.
-- ** Live Histograms**: Render real-time RGB/grayscale intensity histograms on demand.
-- ** Export**: Save your processed output as a standard high-quality image file.
-
----
+**[Launch the MATLAB app](#quick-start)** · [View the MATLAB workspace](docs/assets/hero-screenshot.png) · [Try the optional browser demo](#interactive-image-lab) · [Read the measured research case](docs/RESEARCH_EVIDENCE.md)
 
 ## Quick start
 
@@ -50,8 +20,6 @@ app = SmartPixelProcessorApp();
 This is the maintained entry point. `src/SmartPixelProcessor.m` and the `.mlapp` are historical snapshots; do not launch them for the current features or use them as a second setup path.
 
 ## Try a 60-second example
-
-**No MATLAB?** From the repository root, run `python examples/verify_ramp.py` (Python 3, no extra packages). It reproduces the five reference pixels and clipping count below. It does not exercise the MATLAB application.
 
 **In MATLAB:** After launching the app, use a small grayscale ramp with known input values. It requires no image download. The file is written to your temporary directory, not the project:
 
@@ -69,6 +37,38 @@ delete(sample);
 ```
 
 Expected pixels: `20  116  212  255  255`. The app scales intensities by 1.5, adds 20, then clips to the 8-bit range. Of the 256 input levels, 99 exceed 255 before clipping (about 38.7%). The controls and loaded ramp remain in the app. For a visual comparison, load any image you have permission to use, adjust the sliders, then switch between **Histogram** and **FFT**.
+
+**No MATLAB?** From the repository root, run `python examples/verify_ramp.py` (Python 3, no extra packages). It reproduces the five reference pixels and clipping count below. It does not exercise the MATLAB application.
+
+## Before and after
+
+<img src="docs/assets/tone-ramp-comparison.svg" alt="Before: a grayscale ramp from 0 to 255. After: the ramp starts at 20, brightens faster and flattens at white across 99 input levels." width="640">
+
+**Settings:** brightness +20 and contrast 25 (gain 1.5). Of 256 input levels, 99 exceed 255 before clipping. The graphic is a synthetic reference, not a capture of a MATLAB run.
+
+Reproduce it with `python examples/render_ramp_comparison.py` (Python 3, no added packages). [View the MATLAB workspace](docs/assets/hero-screenshot.png).
+
+## Interactive Image Lab
+
+**Optional companion demo.** The full image-processing app runs in MATLAB. This sample illustrates one operation using a gray ramp and a synthetic dusk scene. Move brightness or contrast to see how the histogram shifts and how many inputs clip to black or white.
+
+1. Open [`smartpixel-image-lab.html`](examples/smartpixel-image-lab.html) in GitHub and choose **Download raw file**.
+2. Open it in a browser. Select **Reference** to reproduce the README example (+20 brightness, +25 contrast) or try **Crush shadows** to see the opposite effect.
+
+This standalone file works offline, with no MATLAB, dependencies, or account. It reproduces the desktop app's grayscale brightness/contrast transform, not its other filters or analyses.
+
+##  Features
+
+- ** Universal Image Loading**: Load any RGB or grayscale image using a simple UI.
+- ** ITU-R BT.601 Grayscale**: High-quality grayscale conversion with a dedicated toggle.
+- ** Brightness & Contrast**: Granular control with real-time sliders and formula feedback.
+- ** Clip-Safe Processing**: Automatically bounds transformed pixel values to the valid `[0,255]` range.
+- ** Edge Detection**: Choose between Canny or Sobel edge detection in real time.
+- ** Side-by-Side Comparison**: Display original and processed images concurrently for instant feedback.
+- ** Live Histograms**: Render real-time RGB/grayscale intensity histograms on demand.
+- ** Export**: Save your processed output as a standard high-quality image file.
+
+---
 
 ## 🎮 User Guide
 
