@@ -27,6 +27,14 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
     properties (Access = private)
         OriginalImage uint8
         ProcessedImage uint8
+        Viewport
+        WorkspaceGrid
+        ControlsGrid
+        ControlItems
+        PlotGrid
+        PlotCards
+        CompactControls = []
+        PlotMode = []
     end
 
     methods (Access = private)
@@ -137,68 +145,187 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         end
 
         function createComponents(app)
-            app.UIFigure = uifigure('Name', 'SmartPixelProcessor', 'Position', [100, 100, 1250, 720]);
+            app.UIFigure = uifigure('Name','SmartPixelProcessor', ...
+                'Position',[100 100 1250 720],'Visible','off', ...
+                'AutoResizeChildren','off','Color',[0.94 0.95 0.97]);
+            app.Viewport = uipanel(app.UIFigure,'BorderType','none', ...
+                'BackgroundColor',[0.94 0.95 0.97]);
 
-            app.OriginalImageAxes = uiaxes(app.UIFigure, 'Position', [25, 360, 380, 340]);
-            title(app.OriginalImageAxes, 'Original Image');
-            app.ProcessedImageAxes = uiaxes(app.UIFigure, 'Position', [420, 360, 380, 340]);
-            title(app.ProcessedImageAxes, 'Processed Image');
-            app.HistogramAxes = uiaxes(app.UIFigure, 'Position', [815, 360, 380, 340]);
-            title(app.HistogramAxes, 'Histogram');
+            app.WorkspaceGrid = uigridlayout(app.Viewport,[4 1], ...
+                'Tag','SmartPixelWorkspace','Scrollable','on', ...
+                'Padding',[14 12 14 12],'RowSpacing',10, ...
+                'ColumnWidth',{'1x'},'BackgroundColor',[0.94 0.95 0.97]);
+            app.WorkspaceGrid.RowHeight = {38,162,320,78};
 
-            app.BrightnessSlider = uislider(app.UIFigure, ...
-                'Position', [165, 300, 520, 3], ...
-                'Limits', [-100, 100], 'Value', 0, 'MajorTicks', -100:50:100, ...
-                'ValueChangedFcn', @(src, event) app.onParameterChanged());
-            uilabel(app.UIFigure, 'Position', [25, 285, 120, 22], 'Text', 'Brightness');
+            toolbar = uigridlayout(app.WorkspaceGrid,[1 3], ...
+                'Padding',[0 0 0 0],'ColumnSpacing',8, ...
+                'ColumnWidth',{'1x','1x','1x'});
+            toolbar.Layout.Row = 1;
+            app.LoadButton = uibutton(toolbar,'push','Text','Load image', ...
+                'BackgroundColor',[0.13 0.28 0.57],'FontColor',[1 1 1], ...
+                'FontWeight','bold', ...
+                'ButtonPushedFcn',@(~,~) app.onLoadButtonPushed());
+            app.SaveButton = uibutton(toolbar,'push','Text','Save output', ...
+                'ButtonPushedFcn',@(~,~) app.onSaveButtonPushed());
+            app.ResetButton = uibutton(toolbar,'push','Text','Reset', ...
+                'ButtonPushedFcn',@(~,~) app.onResetButtonPushed());
 
-            app.ContrastSlider = uislider(app.UIFigure, ...
-                'Position', [165, 250, 520, 3], ...
-                'Limits', [-50, 50], 'Value', 0, 'MajorTicks', -50:25:50, ...
-                'ValueChangedFcn', @(src, event) app.onParameterChanged());
-            uilabel(app.UIFigure, 'Position', [25, 235, 120, 22], 'Text', 'Contrast');
+            controls = uipanel(app.WorkspaceGrid,'Title','Adjustments','FontWeight','bold');
+            controls.Layout.Row = 2;
+            app.ControlsGrid = uigridlayout(controls,[8 4], ...
+                'Padding',[12 7 14 8],'RowSpacing',3,'ColumnSpacing',10);
+            app.ControlsGrid.ColumnWidth = {112,'1x',112,'1x'};
+            app.ControlsGrid.RowHeight = {38,29,27,27,1,1,1,1};
+            g = app.ControlsGrid;
+            onChange = @(~,~) app.onParameterChanged();
+            labels = {'Brightness','Contrast','Grayscale','Edge detection', ...
+                'Spatial filter','Edge method','Analysis'};
+            % Position the components as they are created to avoid the grid
+            % auto-adding cells before the responsive layout is initialized.
+            initialPairs = [1 1; 1 3; 2 1; 2 3; 3 1; 3 3; 4 1];
+            createLabel = @(i) uilabel(g,'Text',labels{i},'FontWeight','bold');
+            widgets = cell(7,2);
+            for i = 1:7
+                label = createLabel(i);
+                app.place(label,initialPairs(i,1),initialPairs(i,2));
+                widgets{i,1} = label;
+                switch i
+                    case 1
+                        app.BrightnessSlider = uislider(g,'Limits',[-100 100], ...
+                            'Value',0,'MajorTicks',[-100 0 100], ...
+                            'Tooltip','Brightness offset', 'ValueChangedFcn',onChange);
+                        widget = app.BrightnessSlider;
+                    case 2
+                        app.ContrastSlider = uislider(g,'Limits',[-50 50], ...
+                            'Value',0,'MajorTicks',[-50 0 50], ...
+                            'Tooltip','Contrast gain adjustment','ValueChangedFcn',onChange);
+                        widget = app.ContrastSlider;
+                    case 3
+                        app.GrayscaleSwitch = uiswitch(g,'toggle','Orientation','horizontal', ...
+                            'Value','Off','Tooltip','Convert the image to grayscale', ...
+                            'ValueChangedFcn',onChange);
+                        widget = app.GrayscaleSwitch;
+                    case 4
+                        app.EdgeDetectionSwitch = uiswitch(g,'toggle','Orientation','horizontal', ...
+                            'Value','Off','Tooltip','Show detected edges','ValueChangedFcn',onChange);
+                        widget = app.EdgeDetectionSwitch;
+                    case 5
+                        app.FilterDropDown = uidropdown(g, ...
+                            'Items',{'None','Gaussian','Median','Sharpen'}, ...
+                            'Value','None','ValueChangedFcn',onChange);
+                        widget = app.FilterDropDown;
+                    case 6
+                        app.EdgeMethodDropDown = uidropdown(g,'Items',{'Canny','Sobel'}, ...
+                            'Value','Canny','ValueChangedFcn',onChange);
+                        widget = app.EdgeMethodDropDown;
+                    case 7
+                        app.AnalysisDropDown = uidropdown(g,'Items',{'Histogram','FFT'}, ...
+                            'Value','Histogram','ValueChangedFcn',onChange);
+                        widget = app.AnalysisDropDown;
+                end
+                app.place(widget,initialPairs(i,1),initialPairs(i,2)+1);
+                widgets{i,2} = widget;
+            end
+            app.ControlItems = widgets;
+            app.QualityLabel = uilabel(g,'Text','PSNR / SSIM: load an image', ...
+                'WordWrap','on','FontColor',[0.18 0.28 0.42]);
+            app.place(app.QualityLabel,4,[3 4]);
 
-            app.GrayscaleSwitch = uiswitch(app.UIFigure, 'toggle', ...
-                'Position', [165, 200, 45, 20], 'Value', 'Off', 'ValueChangedFcn', @(src, event) app.onParameterChanged());
-            uilabel(app.UIFigure, 'Position', [25, 200, 120, 22], 'Text', 'Grayscale');
+            app.PlotGrid = uigridlayout(app.WorkspaceGrid,[3 6], ...
+                'Tag','SmartPixelPlots','Padding',[0 0 0 0], ...
+                'ColumnSpacing',8,'RowSpacing',8,'ColumnWidth',repmat({'1x'},1,6));
+            app.PlotGrid.Layout.Row = 3;
+            app.PlotGrid.RowHeight = {'1x',1,1};
+            [original,app.OriginalImageAxes] = app.createPlot('Original',1,[1 2]);
+            [processed,app.ProcessedImageAxes] = app.createPlot('Processed',1,[3 4]);
+            [analysis,app.HistogramAxes] = app.createPlot('Analysis output',1,[5 6]);
+            app.PlotCards = [original processed analysis];
+            title(app.HistogramAxes,'Histogram');
 
-            app.EdgeDetectionSwitch = uiswitch(app.UIFigure, 'toggle', ...
-                'Position', [165, 160, 45, 20], 'Value', 'Off', 'ValueChangedFcn', @(src, event) app.onParameterChanged());
-            uilabel(app.UIFigure, 'Position', [25, 160, 140, 22], 'Text', 'Edge Detection');
+            footer = uigridlayout(app.WorkspaceGrid,[2 1], ...
+                'RowHeight',{'1x','1x'},'RowSpacing',4,'Padding',[0 0 0 0]);
+            footer.Layout.Row = 4;
+            app.StatusLabel = uilabel(footer,'Text','','FontWeight','bold','WordWrap','on');
+            app.FormulaLabel = uilabel(footer,'Text','','FontAngle','italic','WordWrap','on');
 
-            app.EdgeMethodDropDown = uidropdown(app.UIFigure, ...
-                'Position', [165, 120, 120, 22], ...
-                'Items', {'Canny', 'Sobel'}, 'Value', 'Canny', ...
-                'ValueChangedFcn', @(src, event) app.onParameterChanged());
-            uilabel(app.UIFigure, 'Position', [25, 120, 120, 22], 'Text', 'Edge Method');
+            app.resizeWorkspace();
+            app.UIFigure.SizeChangedFcn = @(~,~) app.resizeWorkspace();
+        end
 
-            app.FilterDropDown = uidropdown(app.UIFigure, ...
-                'Position', [450, 120, 150, 22], 'Items', {'None','Gaussian','Median','Sharpen'}, ...
-                'Value','None','ValueChangedFcn', @(src,event) app.onParameterChanged());
-            uilabel(app.UIFigure,'Position',[345,120,100,22],'Text','Spatial filter');
+        function [card,axes] = createPlot(app,caption,row,columns)
+            % Keep the UI axes inside a non-scrollable panel; only the
+            % workspace scrolls when a compact window cannot fit the plots.
+            card = uipanel(app.PlotGrid,'Title',caption,'FontWeight','bold', ...
+                'Scrollable','off','BackgroundColor',[1 1 1]);
+            app.place(card,row,columns);
+            inner = uigridlayout(card,[1 1],'Padding',[8 6 8 6], ...
+                'BackgroundColor',[1 1 1]);
+            axes = uiaxes(inner);
+        end
 
-            app.AnalysisDropDown = uidropdown(app.UIFigure, ...
-                'Position',[780,120,150,22],'Items',{'Histogram','FFT'}, ...
-                'Value','Histogram','ValueChangedFcn',@(src,event) app.onParameterChanged());
-            uilabel(app.UIFigure,'Position',[675,120,100,22],'Text','Analysis');
-            app.QualityLabel = uilabel(app.UIFigure,'Position',[700,180,500,22], ...
-                'Text','PSNR / SSIM: load an image');
+        function resizeWorkspace(app)
+            bounds = app.UIFigure.Position;
+            width = bounds(3);
+            height = bounds(4);
+            app.Viewport.Position = [1 1 width height];
+            compactControls = width < 680;
+            if ~isequal(app.CompactControls,compactControls)
+                app.CompactControls = compactControls;
+                g = app.ControlsGrid;
+                if compactControls
+                    g.ColumnWidth = {118,'1x',1,1};
+                    g.RowHeight = {38,38,29,29,27,27,27,35};
+                    slots = [(1:7)' ones(7,1)];
+                    app.place(app.QualityLabel,8,[1 2]);
+                else
+                    g.ColumnWidth = {112,'1x',112,'1x'};
+                    g.RowHeight = {38,29,27,27,1,1,1,1};
+                    slots = [1 1; 1 3; 2 1; 2 3; 3 1; 3 3; 4 1];
+                    app.place(app.QualityLabel,4,[3 4]);
+                end
+                for i = 1:7
+                    app.place(app.ControlItems{i,1},slots(i,1),slots(i,2));
+                    app.place(app.ControlItems{i,2},slots(i,1),slots(i,2)+1);
+                end
+            end
+            if compactControls
+                controlsHeight = 322;
+            else
+                controlsHeight = 182;
+            end
 
-            app.LoadButton = uibutton(app.UIFigure, 'push', ...
-                'Text', 'Load', 'Position', [25, 60, 100, 35], ...
-                'ButtonPushedFcn', @(src, event) app.onLoadButtonPushed());
-            app.SaveButton = uibutton(app.UIFigure, 'push', ...
-                'Text', 'Save', 'Position', [140, 60, 100, 35], ...
-                'ButtonPushedFcn', @(src, event) app.onSaveButtonPushed());
-            app.ResetButton = uibutton(app.UIFigure, 'push', ...
-                'Text', 'Reset', 'Position', [255, 60, 100, 35], ...
-                'ButtonPushedFcn', @(src, event) app.onResetButtonPushed());
+            if width >= 1000
+                plotMode = 3;
+                rows = [1 1 1]; columns = [1 2; 3 4; 5 6];
+                plotRows = {'1x',1,1};
+                minPlots = 316;
+            elseif width >= 620
+                plotMode = 2;
+                rows = [1 1 2]; columns = [1 3; 4 6; 1 6];
+                plotRows = {'1x','1x',1};
+                minPlots = 526;
+            else
+                plotMode = 1;
+                rows = [1 2 3]; columns = repmat([1 6],3,1);
+                plotRows = {'1x','1x','1x'};
+                minPlots = 756;
+            end
+            if ~isequal(app.PlotMode,plotMode)
+                app.PlotMode = plotMode;
+                app.PlotGrid.RowHeight = plotRows;
+                for i = 1:3
+                    app.place(app.PlotCards(i),rows(i),columns(i,:));
+                end
+            end
+            % Fixed minimums let the workspace scroll rather than squash plots.
+            % The same axes and controls survive all resizes.
+            otherHeight = 38 + controlsHeight + 78 + 24 + 30;
+            app.WorkspaceGrid.RowHeight = {38,controlsHeight,max(minPlots,height-otherHeight),78};
+        end
 
-            app.StatusLabel = uilabel(app.UIFigure, 'Position', [420, 60, 620, 40], ...
-                'Text', '', 'FontWeight', 'bold', 'HorizontalAlignment', 'left');
-
-            app.FormulaLabel = uilabel(app.UIFigure, 'Position', [420, 20, 620, 40], ...
-                'Text', '', 'FontAngle', 'italic', 'HorizontalAlignment', 'left');
+        function place(~,component,row,columns)
+            component.Layout.Row = row;
+            component.Layout.Column = columns;
         end
 
         function onParameterChanged(app)
@@ -253,6 +380,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             app.createComponents();
             registerApp(app, app.UIFigure);
             runStartupFcn(app, @startupFcn);
+            app.UIFigure.Visible = 'on';
         end
 
         function delete(app)
