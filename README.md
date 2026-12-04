@@ -6,7 +6,16 @@
 
 A MATLAB workbench for comparing an image before and after contrast, grayscale, spatial filters and edge detection. Inspect the result with histograms, an FFT view and full-reference similarity metrics.
 
-[Launch the app](#quick-start) · [See before and after](#before-and-after) · [Try a 60-second example](#try-a-60-second-example) · [Read the measured research case](docs/RESEARCH_EVIDENCE.md)
+[Try the browser lab](#interactive-image-lab) · [Launch the MATLAB app](#quick-start) · [See before and after](#before-and-after) · [Read the measured research case](docs/RESEARCH_EVIDENCE.md)
+
+## Interactive Image Lab
+
+Compare a gray ramp and a synthetic dusk scene before and after a tone adjustment. Move brightness or contrast to see how the histogram shifts and how many inputs clip to black or white.
+
+1. Open [`smartpixel-image-lab.html`](examples/smartpixel-image-lab.html) in GitHub and choose **Download raw file**.
+2. Open it in a browser. Select **Reference** to reproduce the README example (+20 brightness, +25 contrast) or try **Crush shadows** to see the opposite effect.
+
+This standalone file works offline, with no MATLAB, dependencies, or account. It reproduces the desktop app's grayscale brightness/contrast transform, not its other filters or analyses.
 
 ## Before and after
 
