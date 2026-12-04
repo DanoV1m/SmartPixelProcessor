@@ -38,7 +38,7 @@ delete(sample);
 
 Expected pixels: `20  116  212  255  255`. The app scales intensities by 1.5, adds 20, then clips to the 8-bit range. Of the 256 input levels, 99 exceed 255 before clipping (about 38.7%). The controls and loaded ramp remain in the app. For a visual comparison, load any image you have permission to use, adjust the sliders, then switch between **Histogram** and **FFT**.
 
-**No MATLAB?** From the repository root, run `python examples/verify_ramp.py` (Python 3, no extra packages). It reproduces the five reference pixels and clipping count below. It does not exercise the MATLAB application.
+**No MATLAB?** From the repository root, run `python examples/verify_ramp.py` (Python 3, no extra packages). It reproduces the five reference pixels and clipping count above. It does not exercise the MATLAB application.
 
 ## Before and after
 
