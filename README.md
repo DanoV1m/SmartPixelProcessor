@@ -19,6 +19,8 @@ app = SmartPixelProcessorApp();
 
 This is the maintained entry point. `src/SmartPixelProcessor.m` and the `.mlapp` are historical snapshots; do not launch them for the current features or use them as a second setup path.
 
+For a controlled comparison of Gaussian and median denoising in MATLAB, open the [Filter Comparison Lab](docs/FILTER_COMPARISON.md).
+
 ## Try a 60-second example
 
 **In MATLAB:** After launching the app, use a small grayscale ramp with known input values. It requires no image download. The file is written to your temporary directory, not the project:
