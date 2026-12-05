@@ -1,27 +1,26 @@
 # SmartPixelProcessor
 
-![MATLAB](https://img.shields.io/badge/MATLAB-R2024a-blue.svg?style=for-the-badge&logo=mathworks)
-![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)
-![Image Processing](https://img.shields.io/badge/Image_Processing-Toolbox-orange.svg?style=for-the-badge)
+[![MATLAB CI](https://github.com/DanoV1m/SmartPixelProcessor/actions/workflows/matlab.yml/badge.svg)](https://github.com/DanoV1m/SmartPixelProcessor/actions/workflows/matlab.yml)
+![MATLAB](https://img.shields.io/badge/MATLAB-R2024a-blue.svg?logo=mathworks)
+![Image Processing](https://img.shields.io/badge/Image_Processing-Toolbox-orange.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A MATLAB workbench for comparing an image before and after contrast, grayscale, spatial filters and edge detection. Inspect the result with histograms, an FFT view and full-reference similarity metrics.
+A MATLAB workbench for comparing an image before and after contrast, brightness, ITU-R BT.601 grayscale, spatial filtering (`Gaussian`, `Median`, `Sharpen`), and edge detection (`Canny`, `Sobel`) — with live histograms, centered 2D FFT spectrum, and full-reference `PSNR` / `SSIM` metrics.
 
-**[Launch the MATLAB app](#quick-start)** · [View the MATLAB workspace](docs/assets/hero-screenshot.png) · [Try the optional browser demo](#interactive-image-lab) · [Read the measured research case](docs/RESEARCH_EVIDENCE.md)
+[Quick Start](#quick-start) · [Workspace Screenshot](docs/assets/hero-screenshot.png) · [Offline Browser Lab](#interactive-image-lab) · [Research Evidence](docs/RESEARCH_EVIDENCE.md)
 
-## Quick start
+---
 
-Open the cloned repository folder in MATLAB **R2024a with Image Processing Toolbox**. In the Command Window, run:
+## Quick Start
+
+Open the cloned repository folder in MATLAB **R2024a with Image Processing Toolbox** and run:
 
 ```matlab
 addpath('src');
 app = SmartPixelProcessorApp();
 ```
 
-This is the maintained entry point. `src/SmartPixelProcessor.m` and the `.mlapp` are historical snapshots; do not launch them for the current features or use them as a second setup path.
-
-## Try a 60-second example
-
-**In MATLAB:** After launching the app, use a small grayscale ramp with known input values. It requires no image download. The file is written to your temporary directory, not the project:
+### 60-Second Reproducible Example
 
 ```matlab
 ramp = repmat(uint8(0:255), 64, 1);
@@ -36,277 +35,79 @@ disp(Y(1, [1 65 129 193 256]))
 delete(sample);
 ```
 
-Expected pixels: `20  116  212  255  255`. The app scales intensities by 1.5, adds 20, then clips to the 8-bit range. Of the 256 input levels, 99 exceed 255 before clipping (about 38.7%). The controls and loaded ramp remain in the app. For a visual comparison, load any image you have permission to use, adjust the sliders, then switch between **Histogram** and **FFT**.
+Expected pixels: `20  116  212  255  255` (gain `1.5`, offset `+20`, 99 of 256 levels clipped to `255`).  
+**No MATLAB?** Run `python examples/verify_ramp.py` (Python 3, zero external packages).
 
-**No MATLAB?** From the repository root, run `python examples/verify_ramp.py` (Python 3, no extra packages). It reproduces the five reference pixels and clipping count above. It does not exercise the MATLAB application.
+---
 
-## Before and after
+## Before and After
 
 <img src="docs/assets/tone-ramp-comparison.svg" alt="Before: a grayscale ramp from 0 to 255. After: the ramp starts at 20, brightens faster and flattens at white across 99 input levels." width="640">
 
-**Settings:** brightness +20 and contrast 25 (gain 1.5). Of 256 input levels, 99 exceed 255 before clipping. The graphic is a synthetic reference, not a capture of a MATLAB run.
+Reproduce this synthetic reference with `python examples/render_ramp_comparison.py`.
 
-Reproduce it with `python examples/render_ramp_comparison.py` (Python 3, no added packages). [View the MATLAB workspace](docs/assets/hero-screenshot.png).
+---
 
 ## Interactive Image Lab
 
-**Optional companion demo.** The full image-processing app runs in MATLAB. This sample illustrates one operation using a gray ramp and a synthetic dusk scene. Move brightness or contrast to see how the histogram shifts and how many inputs clip to black or white.
-
-1. Open [`smartpixel-image-lab.html`](examples/smartpixel-image-lab.html) in GitHub and choose **Download raw file**.
-2. Open it in a browser. Select **Reference** to reproduce the README example (+20 brightness, +25 contrast) or try **Crush shadows** to see the opposite effect.
-
-This standalone file works offline, with no MATLAB, dependencies, or account. It reproduces the desktop app's grayscale brightness/contrast transform, not its other filters or analyses.
-
-##  Features
-
-- ** Universal Image Loading**: Load any RGB or grayscale image using a simple UI.
-- ** ITU-R BT.601 Grayscale**: High-quality grayscale conversion with a dedicated toggle.
-- ** Brightness & Contrast**: Granular control with real-time sliders and formula feedback.
-- ** Clip-Safe Processing**: Automatically bounds transformed pixel values to the valid `[0,255]` range.
-- ** Edge Detection**: Choose between Canny or Sobel edge detection in real time.
-- ** Side-by-Side Comparison**: Display original and processed images concurrently for instant feedback.
-- ** Live Histograms**: Render real-time RGB/grayscale intensity histograms on demand.
-- ** Export**: Save your processed output as a standard high-quality image file.
+The standalone [`examples/smartpixel-image-lab.html`](examples/smartpixel-image-lab.html) file runs offline in any browser (strict SHA-256 `Content-Security-Policy`, zero network requests) and reproduces the linear brightness/contrast transform and clipping histogram.
 
 ---
 
-## 🎮 User Guide
+## Core Capabilities
 
-### Getting Started
-1. Open MATLAB and navigate to the project directory.
-2. Launch the application (see [Quick start](#quick-start)).
-3. The app window will open displaying three main panels:
-   - **Original Image** (left panel)
-   - **Processed Image** (center panel)
-   - **Histogram** (right panel)
-
-### Load an Image
-- Click the **Load** button.
-- Select any supported image file (`PNG`, `JPG`, `TIFF`, or `BMP`).
-- The original image appears in the left panel, and the processed image and histogram will update automatically.
-
-### Adjusting Controls
-- **Brightness**: Drag the slider to add an offset to each pixel. Move right to brighten, left to darken.
-- **Contrast**: Drag the slider to scale the intensity range.
-- **Grayscale**: Toggle the switch to convert RGB channels to grayscale.
-- **Edge Detection**: Toggle on to view the extracted edges of the image as a binary map.
-- **Edge Method**: Swap between **Canny** (for cleaner, noise-resistant edges) and **Sobel** (for simple gradient boundaries).
-
-### Histogram Interpretation
-- The live histogram plots pixel counts against intensity levels.
-- For grayscale images, it shows the distribution of a single channel.
-- For color images, it plots the distribution of the active processed output.
-- **Narrow peaks** indicate low contrast (limited tonal range).
-- **Wide spreads** represent high contrast.
-- **Spikes at the edges** (0 or 255) indicate clipping in shadows or highlights.
-
-### Saving Results & Resetting
-- **Save**: Click **Save** to write the current processed image to disk.
-- **Reset**: Click **Reset** to return all sliders to zero and disable active switches.
-
-### Tips & Tricks
-- When dealing with low-contrast images, convert to **Grayscale** and increase the **Contrast** slightly before enabling **Edge Detection** to get cleaner outlines.
-- If the output is too dark, increase the **Brightness** slider first before applying **Contrast**.
+| Module / Control | Function | Details |
+| :--- | :--- | :--- |
+| **Linear Transform** | `applyLinearTransform`, `clipImage` | $I_{\text{out}} = \text{clip}((1 + \frac{\text{contrast}}{50}) I_{\text{in}} + \text{brightness}, 0, 255)$ |
+| **Grayscale** | `convertToGrayscale` | ITU-R BT.601 luminance: $0.299R + 0.587G + 0.114B$ |
+| **Spatial Filtering** | `src/pixelFilter.m` | `None`, `Gaussian` ($\sigma=1$), `Median` ($3\times 3$ per-channel), `Sharpen` (`imsharpen`) |
+| **Edge Detection** | `detectEdges` | `Canny` or `Sobel` binary `uint8` (`0`/`255`) output |
+| **Spectrum Analysis** | `src/pixelSpectrum.m` | Centered log-magnitude 2D FFT: $\log(1 + |\text{fftshift}(\text{fft2}(I))|)$ |
+| **Quality Metrics** | `src/pixelQuality.m` | `PSNR` (dB) and mean per-channel `SSIM` when dimensions match |
 
 ---
 
-## 🧮 Mathematical Foundations & Algorithms
+## Architecture & Pipeline
 
-The image processing engine implements the following mathematical operations:
-
-### 1. Grayscale Conversion (ITU-R BT.601)
-The app uses the ITU-R BT.601 weighted formula to convert RGB pixel values to grayscale, matching human visual perception of luminance:
-
-$$
-I_{\text{gray}} = 0.299 \cdot R + 0.587 \cdot G + 0.114 \cdot B
-$$
-
-*Note: The green channel receives the highest weighting because the human eye is most sensitive to green wavelengths.*
-
-### 2. Linear Contrast & Brightness Transform
-The linear pixel transform scales and shifts the intensity values:
-
-$$
-I_{\text{out}} = c \cdot I_{\text{in}} + b
-$$
-
-Where:
-- $b$ is the brightness offset controlled by the slider (range: $[-100, 100]$).
-- $c$ is the contrast multiplier computed from the slider value:
-
-$$
-c = 1 + \frac{\text{contrast}}{50}
-$$
-
-### 3. Clip-Safe Intensity Boundary
-To ensure that computed intensities do not overflow or underflow standard 8-bit image formats, the values are clipped:
-
-$$
-I_{\text{clip}} = \min\left(\max\left(I_{\text{out}}, 0\right), 255\right)
-$$
-
-### 4. Edge Detection & Gradient Math
-- **Canny**: Applies a multi-stage process (Gaussian smoothing, Sobel gradients, non-maximum suppression, and hysteresis thresholding) to yield clean, single-pixel-wide binary edges.
-- **Sobel**: Computes the approximate gradient magnitude using 3x3 convolution kernels.
-
-The gradient magnitude is calculated as:
-
-$$
-\nabla I = \sqrt{G_x^2 + G_y^2}
-$$
-
-Where the derivative filters $G_x$ and $G_y$ are defined as:
-
-$$
-G_x = \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}, \quad G_y = \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix}
-$$
-
----
-
-## 🏗️ Architecture & Design
-
-### Class Hierarchy
 ```mermaid
-classDiagram
-    class AppBase
-    class SmartPixelProcessorApp {
-        +OriginalImage
-        +ProcessedImage
-        +UIFigure
-        +OriginalImageAxes
-        +ProcessedImageAxes
-        +HistogramAxes
-        +BrightnessSlider
-        +ContrastSlider
-        +GrayscaleSwitch
-        +EdgeDetectionSwitch
-        +EdgeMethodDropDown
-        +LoadButton
-        +SaveButton
-        +ResetButton
-        +StatusLabel
-        +FormulaLabel
-        +processImage(inputImage)
-        -startupFcn()
-        -updateImageAndDisplay()
-        -convertToGrayscale()
-        -applyLinearTransform()
-        -clipImage()
-        -detectEdges()
-        -updateHistogram()
-        -setFormula()
-        -onParameterChanged()
-        -onLoadButtonPushed()
-        -onSaveButtonPushed()
-        -onResetButtonPushed()
-    }
-    AppBase <|-- SmartPixelProcessorApp
-```
-### Unified Architecture & Data Pipeline
-```mermaid
-flowchart TD
-    subgraph UI ["User Interface (UI Layout)"]
-        LoadBtn[Load Button]
-        SaveBtn[Save Button]
-        ResetBtn[Reset Button]
-        B_Slider[Brightness Slider]
-        C_Slider[Contrast Slider]
-        G_Switch[Grayscale Switch]
-        E_Switch[Edge Detection Switch]
-        E_Method[Edge Method DropDown]
-        O_Axes[Original Image Axes]
-        P_Axes[Processed Image Axes]
-        H_Axes[Histogram Axes]
-    end
-
-    subgraph Pipeline ["Processing Pipeline"]
-        LoadBtn -->|Trigger Click| LoadOp([Load Image from Disk])
-        LoadOp -->|Write Buffer| OriginalImage[(OriginalImage Buffer)]
-        OriginalImage -->|Render| O_Axes
-
-        OriginalImage -->|Process Step 1| GrayCheck{Grayscale Active?}
-        G_Switch -->|Toggle State| GrayCheck
-        
-        GrayCheck -->|Yes| GrayConv[ITU-R BT.601 Grayscale Conversion]
-        GrayCheck -->|No| LinearTrans[Linear Transform: c*I + b]
-        GrayConv --> LinearTrans
-        
-        B_Slider & C_Slider -->|Value Changes| LinearTrans
-        
-        LinearTrans --> Clip[Clipping to 0..255]
-        Clip --> EdgeCheck{Edge Switch Active?}
-        E_Switch & E_Method -->|Toggle State / Method| EdgeCheck
-        
-        EdgeCheck -->|Yes| EdgeOp[Edge Operator: Canny / Sobel]
-        EdgeCheck -->|No| DisplayOp([Display Processed Image])
-        
-        EdgeOp --> DisplayOp
-        DisplayOp -->|Write Buffer| ProcessedImage[(ProcessedImage Buffer)]
-        ProcessedImage -->|Render| P_Axes
-        
-        ProcessedImage -->|Calculate| HistOp[Update Histogram]
-        HistOp -->|Render| H_Axes
-        
-        SaveBtn -->|Trigger Click| SaveOp([Save Processed Image to Disk])
-        ProcessedImage --> SaveOp
-        
-        ResetBtn -->|Trigger Click| ResetOp([Reset Parameters to Default])
-        ResetOp -->|Reset UI State| B_Slider & C_Slider & G_Switch & E_Switch
-    end
+%%{init: {'theme': 'dark'}}%%
+flowchart LR
+    Load["Load Image (PNG/JPG/TIFF/BMP, RGBA->RGB)"] --> Gray{"Grayscale?"}
+    Gray -->|On| BT601["BT.601 Grayscale"]
+    Gray -->|Off| Linear["Linear Transform c*I + b"]
+    BT601 --> Linear
+    Linear --> Clip["Clip [0, 255] uint8"]
+    Clip --> Filter["pixelFilter (None/Gaussian/Median/Sharpen)"]
+    Filter --> Edge{"Edge Detection?"}
+    Edge -->|On| Edges["Canny / Sobel"]
+    Edge -->|Off| Display["Display + Histogram / pixelSpectrum + pixelQuality"]
+    Edges --> Display
 ```
 
-### Memory & Performance Management
-- **Buffers**: The app maintains exactly two persistent image matrices in memory: `OriginalImage` and `ProcessedImage` to minimize footprint.
-- **On-Demand Transforms**: All operations are executed sequentially on demand to avoid spawning large temporary arrays.
-- **DataType Consistency**: The `clipImage` function casts computed doubles back to `uint8` matrices to keep data structures compact.
+### Repository Structure
+
+```text
+SmartPixelProcessor/
+├── src/
+│   ├── SmartPixelProcessorApp.m   # Maintained App Designer application
+│   ├── pixelFilter.m              # Standalone spatial filtering
+│   ├── pixelQuality.m             # PSNR & mean per-channel SSIM
+│   └── pixelSpectrum.m            # Centered log-magnitude 2D FFT
+├── legacy/                        # Historical snapshots (SmartPixelProcessor.m, .mlapp)
+├── tests/                         # MATLAB (*.m) & Python (*.py) regression suites
+├── examples/                      # Offline HTML Image Lab, MATLAB demo & Python verifier
+├── docs/                          # RESEARCH_EVIDENCE.md, assets & holdout CSV
+├── SECURITY.md                    # Security policy & image-size limits
+└── CHANGELOG.md                   # Release history
+```
 
 ---
-
-## 🎛️ Controls Reference
-
-| Control | Purpose | Mathematical Effect / Range |
-|---|---|---|
-|  **Brightness Slider** | Adds an offset `b` to every pixel | Range: `-100` to `100` |
-|  **Contrast Slider** | Scales pixel values by `c = 1 + contrast/50` | Range: `-50` to `50` |
-|  **Grayscale Switch** | Converts RGB to grayscale | Uses `0.299R + 0.587G + 0.114B` |
-|  **Spatial filter** | Applies filtering after clipping | None, Gaussian, Median, or Sharpen |
-|  **Analysis** | Switches the chart | Histogram or FFT |
-|  **Edge Detection Switch** | Enables edge extraction | Applies post-clip edge masking |
-|  **Edge Method Dropdown** | Selects Canny or Sobel | Swaps underlying filter kernel |
-|  **Load Button** | Loads a new image | Supports `PNG`, `JPG`, `TIFF`, `BMP` |
-|  **Save Button** | Saves the processed result | Writes matrix to file |
-|  **Reset Button** | Resets controls and state | `b=0`, `c=1`, all toggles off |
-|  **Status Label** | Displays application state | Event-driven text updates |
-|  **Formula Label** | Shows active linear transform | Displays active `c` and `b` values |
-
----
-
-## 💻 Tech Stack
-
-- **MATLAB App Designer** / `matlab.apps.AppBase`
-- **Core MATLAB Image Processing Toolbox** functions
-- Built-in algorithms: `edge`, `rgb2gray`, `im2uint8`, `imshow`, `histogram`
-- **GitHub Actions** for Continuous Integration (CI)
-
----
-
-## 📂 Repository Contents
-
-- `src/` — Folder containing main App Designer application source files (`SmartPixelProcessorApp.m`, with historical snapshots kept separately by filename)
-- `docs/` — Folder containing screenshots and assets
-- `tests/test_SmartPixelProcessor.m` — Comprehensive MATLAB unit tests
-- `examples/verify_ramp.py` — Reproducible 8-bit ramp calculation, no MATLAB required
-- `examples/demo_script.m` — MATLAB demonstration that opens the app and writes example outputs
-- `.github/workflows/matlab.yml` — CI pipeline configuration
-- `CONTRIBUTING.md` — Guidelines for community contributions
-- `LICENSE` — MIT license details
-- `.gitignore` — Standard MATLAB ignore patterns
 
 ## Validation
-Run `addpath('src'); runtests('tests')` in MATLAB R2024a with Image Processing Toolbox. [MATLAB CI for main commit `dd12c5e`](https://github.com/DanoV1m/SmartPixelProcessor/actions/runs/46306299323) passed in R2024a. This run validates that commit, not a later change. Independent exploratory segmentation evidence is documented separately. To check the portable example and research figure without MATLAB, run `python -m unittest discover -s tests -p test_ramp_reference.py`.
 
-### Spatial filters
-The maintained app supports Gaussian smoothing (sigma 1), 3-by-3 median filtering and unsharp masking. Filters run after intensity clipping and before optional edge detection. `pixelFilter` and `pixelSpectrum` are callable independently of the UI. The legacy App Designer file is not synchronized.
+- **MATLAB R2024a:** `addpath('src'); runtests('tests')`
+- **Python Reference & Assets:** `python -m unittest discover -s tests -p "test_*.py" -v`
 
-### Frequency analysis and similarity metrics
-The analysis selector switches between histogram and centered log-magnitude FFT. PSNR and mean per-channel SSIM compare same-size uint8 images against the loaded original; they are similarity measures, not proof that filtering improves quality. Grayscale conversion of RGB or edge extraction changing dimensions makes the direct comparison unavailable.
+---
+
+**Author:** Idan Vimenetz — B.Sc. Student in Electrical & Electronics Engineering

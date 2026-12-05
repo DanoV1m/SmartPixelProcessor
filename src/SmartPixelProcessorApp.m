@@ -1,8 +1,8 @@
 classdef SmartPixelProcessorApp < matlab.apps.AppBase
     % SmartPixelProcessor MATLAB App
     %   App for loading images, applying grayscale conversion, linear
-    %   brightness/contrast transform, clipping, edge detection, and
-    %   real-time histogram display.
+    %   brightness/contrast transform, spatial filtering, clipping, edge
+    %   detection, FFT/histogram analysis, and PSNR/SSIM evaluation.
 
     properties (Access = public)
         UIFigure matlab.ui.Figure
@@ -29,10 +29,14 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         ProcessedImage uint8
     end
 
+    properties (Constant, Access = private)
+        MaxImagePixels = 40000000
+    end
+
     methods (Access = private)
         function startupFcn(app)
             app.StatusLabel.Text = 'Ready. Load an image to begin.';
-            app.FormulaLabel.Text = sprintf('I_{out} = c \cdot I_{in} + b    |    c = 1 + contrast/50');
+            app.FormulaLabel.Text = 'I_{out} = c \cdot I_{in} + b    |    c = 1 + contrast/50';
             app.updateImageAndDisplay();
         end
 
@@ -50,30 +54,32 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             app.OriginalImageAxes.Visible = 'off';
             imshow(app.ProcessedImage, 'Parent', app.ProcessedImageAxes);
             app.ProcessedImageAxes.Visible = 'off';
-            if strcmp(app.AnalysisDropDown.Value,'FFT')
+            if strcmp(app.AnalysisDropDown.Value, 'FFT')
                 spectrum = pixelSpectrum(app.ProcessedImage);
-                imagesc(app.HistogramAxes,spectrum);
-                axis(app.HistogramAxes,'image');
+                imagesc(app.HistogramAxes, spectrum);
+                axis(app.HistogramAxes, 'image');
                 app.HistogramAxes.XLimMode = 'auto';
                 app.HistogramAxes.YLimMode = 'auto';
-                title(app.HistogramAxes,'Centered log-magnitude FFT');
-                xlabel(app.HistogramAxes,'Frequency bin');
-                ylabel(app.HistogramAxes,'Frequency bin');
+                title(app.HistogramAxes, 'Centered log-magnitude FFT');
+                xlabel(app.HistogramAxes, 'Frequency bin');
+                ylabel(app.HistogramAxes, 'Frequency bin');
             else
-                axis(app.HistogramAxes,'normal');
+                app.HistogramAxes.YDir = 'normal';
+                axis(app.HistogramAxes, 'normal');
+                app.HistogramAxes.XLimMode = 'auto';
                 app.HistogramAxes.YLimMode = 'auto';
                 app.updateHistogram(app.ProcessedImage);
             end
-            if isequal(size(app.OriginalImage),size(app.ProcessedImage))
-                [p,s] = pixelQuality(app.OriginalImage,app.ProcessedImage);
-                app.QualityLabel.Text = sprintf('PSNR: %.2f dB | SSIM: %.4f',p,s);
+            if isequal(size(app.OriginalImage), size(app.ProcessedImage))
+                [p, s] = pixelQuality(app.OriginalImage, app.ProcessedImage);
+                app.QualityLabel.Text = sprintf('PSNR: %.2f dB | SSIM: %.4f', p, s);
             else
                 app.QualityLabel.Text = 'PSNR / SSIM: not comparable (different dimensions)';
             end
             app.StatusLabel.Text = 'Processed image updated.';
         end
 
-        function gray = convertToGrayscale(app, image)
+        function gray = convertToGrayscale(~, image)
             if size(image, 3) == 1
                 gray = image;
                 return;
@@ -93,7 +99,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             imageOut = c .* double(image) + b;
         end
 
-        function clipped = clipImage(app, image)
+        function clipped = clipImage(~, image)
             clipped = min(max(image, 0), 255);
             if ~isa(clipped, 'uint8')
                 clipped = uint8(round(clipped));
@@ -120,6 +126,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             end
             histogram(app.HistogramAxes, image(:), -0.5:255.5, ...
                 'FaceColor', [0.2, 0.6, 0.9], 'EdgeColor', 'none');
+            app.HistogramAxes.YDir = 'normal';
             app.HistogramAxes.XLim = [0, 255];
             app.HistogramAxes.Title.String = 'Intensity Distribution';
             app.HistogramAxes.XLabel.String = 'Intensity';
@@ -129,7 +136,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         function setFormula(app)
             c = 1 + app.ContrastSlider.Value / 50;
             b = app.BrightnessSlider.Value;
-            app.FormulaLabel.Text = sprintf('I_{out} = %.3f \cdot I_{in} %+d', c, b);
+            app.FormulaLabel.Text = sprintf('I_{out} = %.3f \\cdot I_{in} %+g', c, b);
         end
 
         function setStatus(app, message)
@@ -173,16 +180,16 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
             uilabel(app.UIFigure, 'Position', [25, 120, 120, 22], 'Text', 'Edge Method');
 
             app.FilterDropDown = uidropdown(app.UIFigure, ...
-                'Position', [450, 120, 150, 22], 'Items', {'None','Gaussian','Median','Sharpen'}, ...
-                'Value','None','ValueChangedFcn', @(src,event) app.onParameterChanged());
-            uilabel(app.UIFigure,'Position',[345,120,100,22],'Text','Spatial filter');
+                'Position', [450, 120, 150, 22], 'Items', {'None', 'Gaussian', 'Median', 'Sharpen'}, ...
+                'Value', 'None', 'ValueChangedFcn', @(src, event) app.onParameterChanged());
+            uilabel(app.UIFigure, 'Position', [345, 120, 100, 22], 'Text', 'Spatial filter');
 
             app.AnalysisDropDown = uidropdown(app.UIFigure, ...
-                'Position',[780,120,150,22],'Items',{'Histogram','FFT'}, ...
-                'Value','Histogram','ValueChangedFcn',@(src,event) app.onParameterChanged());
-            uilabel(app.UIFigure,'Position',[675,120,100,22],'Text','Analysis');
-            app.QualityLabel = uilabel(app.UIFigure,'Position',[700,180,500,22], ...
-                'Text','PSNR / SSIM: load an image');
+                'Position', [780, 120, 150, 22], 'Items', {'Histogram', 'FFT'}, ...
+                'Value', 'Histogram', 'ValueChangedFcn', @(src, event) app.onParameterChanged());
+            uilabel(app.UIFigure, 'Position', [675, 120, 100, 22], 'Text', 'Analysis');
+            app.QualityLabel = uilabel(app.UIFigure, 'Position', [700, 180, 500, 22], ...
+                'Text', 'PSNR / SSIM: load an image');
 
             app.LoadButton = uibutton(app.UIFigure, 'push', ...
                 'Text', 'Load', 'Position', [25, 60, 100, 35], ...
@@ -212,9 +219,9 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
                 return;
             end
             try
-                app.loadImageFile(fullfile(path,file));
-            catch
-                app.StatusLabel.Text = 'Unable to load image.';
+                app.loadImageFile(fullfile(path, file));
+            catch ME
+                app.StatusLabel.Text = sprintf('Unable to load image: %s', ME.message);
             end
         end
 
@@ -228,7 +235,7 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
                 return;
             end
             try
-                app.saveImageFile(fullfile(path,file));
+                app.saveImageFile(fullfile(path, file));
             catch
                 app.StatusLabel.Text = 'Unable to save image.';
             end
@@ -262,10 +269,23 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
         end
 
         function loadImageFile(app, filename)
-            [img,map] = imread(filename);
-            if ~isempty(map), img = ind2rgb(img,map); end
-            if ~(ismatrix(img) || (ndims(img)==3 && size(img,3)==3))
-                error('SmartPixel:InvalidImage','Expected grayscale or RGB image.');
+            info = imfinfo(filename);
+            if ~isempty(info) && isfield(info(1), 'Width') && isfield(info(1), 'Height')
+                pixelCount = double(info(1).Width) * double(info(1).Height);
+                if pixelCount > app.MaxImagePixels
+                    error('SmartPixel:ImageTooLarge', ...
+                        'Image exceeds maximum allowed resolution (%d pixels).', app.MaxImagePixels);
+                end
+            end
+            [img, map] = imread(filename);
+            if ~isempty(map)
+                img = ind2rgb(img, map);
+            end
+            if ndims(img) == 3 && size(img, 3) == 4
+                img = img(:, :, 1:3);
+            end
+            if ~(ismatrix(img) || (ndims(img) == 3 && size(img, 3) == 3))
+                error('SmartPixel:InvalidImage', 'Expected grayscale or RGB image.');
             end
             app.OriginalImage = im2uint8(img);
             app.updateImageAndDisplay();
@@ -273,9 +293,9 @@ classdef SmartPixelProcessorApp < matlab.apps.AppBase
 
         function saveImageFile(app, filename)
             if isempty(app.ProcessedImage)
-                error('SmartPixel:NoImage','Load an image first.');
+                error('SmartPixel:NoImage', 'Load an image first.');
             end
-            imwrite(app.ProcessedImage,filename);
+            imwrite(app.ProcessedImage, filename);
             app.StatusLabel.Text = 'Processed image saved.';
         end
 

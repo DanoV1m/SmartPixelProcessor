@@ -6,8 +6,12 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   test:
+    name: MATLAB R2024a Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,3 +30,17 @@ jobs:
         with:
           select-by-folder: tests
           source-folder: src
+
+  python-verification:
+    name: Python Reference & Asset Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run portable Python verification suite
+        run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
+          python examples/verify_ramp.py
+          python scripts/render_research_evidence.py --check
